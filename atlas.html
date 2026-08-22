@@ -1,0 +1,1308 @@
+<title>Data Engineering Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
+
+<style>
+/* ============ tokens: vellum (light) ============ */
+:root{
+  --ground:#E7EBEE;
+  --surface:#FBFCFD;
+  --surface-2:#F0F3F6;
+  --surface-3:#E2E8EC;
+  --ink:#0F2337;
+  --ink-2:#3E5568;
+  --ink-3:#6D8194;
+  --rule:#CCD6DE;
+  --rule-2:#AABAC6;
+  --accent:#AF3320;
+  --accent-ink:#8E2917;
+  --accent-soft:#F7E6E2;
+  --struct:#1E6C7C;
+  --struct-soft:#DEEDF0;
+  --good:#2C6A4E;
+  --warn:#8A6212;
+  --crit:#A3301D;
+  --s1:#D3E5E8; --s2:#A2CBD3; --s3:#6FAEBC; --s4:#418FA1; --s5:#1E6C7C;
+  --shadow:0 1px 2px rgba(15,35,55,.06), 0 8px 24px -12px rgba(15,35,55,.18);
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-prose:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --rail-w:302px;
+  --pad:clamp(18px,4vw,44px);
+}
+/* ============ tokens: blueprint (dark) ============ */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#091626;
+    --surface:#0E2032;
+    --surface-2:#13293D;
+    --surface-3:#1A344B;
+    --ink:#DCE8F2;
+    --ink-2:#A2B8CA;
+    --ink-3:#73899D;
+    --rule:#20384F;
+    --rule-2:#325070;
+    --accent:#F0714F;
+    --accent-ink:#F79070;
+    --accent-soft:#38190F;
+    --struct:#5FB6C9;
+    --struct-soft:#0F2E38;
+    --good:#57A87C;
+    --warn:#C79A3C;
+    --crit:#E0765C;
+    --s1:#16323D; --s2:#1E4D5C; --s3:#2C7285; --s4:#4098AE; --s5:#6FC0D2;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#091626;
+  --surface:#0E2032;
+  --surface-2:#13293D;
+  --surface-3:#1A344B;
+  --ink:#DCE8F2;
+  --ink-2:#A2B8CA;
+  --ink-3:#73899D;
+  --rule:#20384F;
+  --rule-2:#325070;
+  --accent:#F0714F;
+  --accent-ink:#F79070;
+  --accent-soft:#38190F;
+  --struct:#5FB6C9;
+  --struct-soft:#0F2E38;
+  --good:#57A87C;
+  --warn:#C79A3C;
+  --crit:#E0765C;
+  --s1:#16323D; --s2:#1E4D5C; --s3:#2C7285; --s4:#4098AE; --s5:#6FC0D2;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-family:var(--f-display);font-weight:600;letter-spacing:-.015em;text-wrap:balance;font-stretch:110%}
+p{margin:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.eyebrow{
+  font-family:var(--f-mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);
+}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.prose{font-family:var(--f-prose);font-size:17.5px;line-height:1.62;color:var(--ink-2);max-width:66ch}
+.prose strong{color:var(--ink);font-weight:600}
+.lede{font-family:var(--f-prose);font-size:20px;line-height:1.5;color:var(--ink);max-width:60ch}
+
+/* ============ shell ============ */
+header.top{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:16px;
+  height:54px;padding:0 var(--pad);
+  background:color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);
+}
+.brand{display:flex;align-items:baseline;gap:9px;font-weight:700;font-stretch:118%;letter-spacing:-.02em;font-size:15.5px}
+.brand .dot{width:7px;height:7px;background:var(--accent);border-radius:50%;transform:translateY(-1px)}
+.brand span.sub{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;font-weight:400}
+.top .spacer{flex:1}
+.topnav{display:flex;gap:2px}
+.topnav button{
+  font-size:12.5px;padding:5px 10px;border-radius:3px;color:var(--ink-2);
+  border:1px solid transparent;
+}
+.topnav button:hover{background:var(--surface-2);color:var(--ink)}
+.topnav button[aria-current="true"]{background:var(--surface);border-color:var(--rule);color:var(--ink);font-weight:600}
+.icon-btn{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:3px;color:var(--ink-2);background:var(--surface)}
+.icon-btn:hover{color:var(--ink);border-color:var(--rule-2)}
+#railToggle{display:none}
+
+.layout{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);align-items:start}
+
+/* ============ rail: the pipeline is the nav ============ */
+aside.rail{
+  position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;
+  border-right:1px solid var(--rule);
+  padding:22px 0 60px;
+  background:linear-gradient(180deg, var(--ground), color-mix(in srgb,var(--ground) 92%, var(--surface)));
+}
+.rail-head{padding:0 var(--pad) 10px;display:flex;align-items:center;justify-content:space-between}
+.arc{padding:14px var(--pad) 4px}
+.arc .eyebrow{display:flex;align-items:center;gap:8px}
+.arc .eyebrow::after{content:"";flex:1;height:1px;background:var(--rule)}
+.stages{list-style:none;margin:0;padding:0 var(--pad) 4px;position:relative}
+.stages li{position:relative}
+.stage-link{
+  display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;
+  padding:7px 8px 7px 0;border-radius:3px;color:var(--ink-2);position:relative;
+}
+.stage-link .num{
+  font-family:var(--f-mono);font-size:10px;font-weight:500;color:var(--ink-3);
+  width:22px;height:22px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--rule);border-radius:50%;background:var(--surface);
+  z-index:1;transition:.15s;
+}
+.stage-link .nm{font-size:13.5px;line-height:1.35;padding-top:2px}
+.stage-link:hover{color:var(--ink)}
+.stage-link:hover .num{border-color:var(--rule-2)}
+.stage-link[aria-current="true"]{color:var(--ink);font-weight:600}
+.stage-link[aria-current="true"] .num{background:var(--accent);border-color:var(--accent);color:#fff}
+.stages li:not(:last-child) .stage-link::before{
+  content:"";position:absolute;left:11px;top:26px;bottom:-4px;width:1px;background:var(--rule);
+}
+.rail-util{padding:16px var(--pad) 0;margin-top:12px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:2px}
+.rail-util button{text-align:left;font-size:13px;padding:6px 0;color:var(--ink-2);display:flex;gap:9px;align-items:center}
+.rail-util button:hover{color:var(--ink)}
+.rail-util button[aria-current="true"]{color:var(--accent);font-weight:600}
+.rail-util .k{font-family:var(--f-mono);font-size:10px;color:var(--ink-3);border:1px solid var(--rule);border-radius:3px;padding:1px 4px}
+
+main{padding:0 0 100px;min-width:0}
+.view{display:none;padding:0 var(--pad)}
+.view[data-active="true"]{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrap{max-width:920px}
+
+/* ============ page furniture ============ */
+.page-head{padding:38px 0 26px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.page-head h1{font-size:clamp(28px,4.4vw,42px);line-height:1.04;font-stretch:116%;margin:10px 0 14px}
+.stage-badge{display:flex;align-items:center;gap:12px}
+.stage-badge .big{
+  font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--accent);
+  border:1px solid var(--accent);border-radius:3px;padding:2px 7px;letter-spacing:.06em;
+}
+.section{padding:34px 0;border-top:1px solid var(--rule)}
+.section:first-of-type{border-top:none;padding-top:6px}
+.section > .eyebrow{margin-bottom:14px;display:block}
+.section h2{font-size:20px;margin-bottom:12px;font-stretch:112%}
+.section h3{font-size:15.5px;margin-bottom:8px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px}
+
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:5px;padding:18px 20px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none;background:var(--surface-2)}
+.note{
+  border-left:2px solid var(--accent);background:var(--accent-soft);
+  padding:14px 18px;border-radius:0 4px 4px 0;
+}
+.note .eyebrow{color:var(--accent-ink);margin-bottom:6px;display:block}
+.note p{font-family:var(--f-prose);font-size:16.5px;line-height:1.55;color:var(--ink)}
+.analogy{border-left:2px solid var(--struct);background:var(--struct-soft);padding:14px 18px;border-radius:0 4px 4px 0}
+.analogy .eyebrow{color:var(--struct);margin-bottom:6px;display:block}
+.analogy p{font-family:var(--f-prose);font-style:italic;font-size:16.5px;color:var(--ink)}
+
+ul.ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+ul.ticks li{display:flex;gap:10px;font-size:14.5px;color:var(--ink-2);line-height:1.5}
+ul.ticks li::before{content:"";flex:none;width:6px;height:6px;margin-top:7px;border-radius:1px;background:var(--rule-2)}
+ul.ticks.warn li::before{background:var(--warn)}
+ul.ticks.good li::before{background:var(--good)}
+
+/* ============ maturity ladder ============ */
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:16px}
+.rung{
+  border:1px solid var(--rule);border-radius:3px;padding:10px 9px 11px;text-align:left;
+  background:var(--surface);transition:.15s;position:relative;overflow:hidden;
+}
+.rung::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--bar,var(--rule))}
+.rung .lv{display:block;font-family:var(--f-mono);font-size:10px;color:var(--ink-3);letter-spacing:.1em}
+.rung .lb{display:block;font-size:12.5px;font-weight:600;line-height:1.25;margin-top:3px;font-stretch:106%}
+.rung:hover{border-color:var(--rule-2);transform:translateY(-1px)}
+.rung[aria-selected="true"]{border-color:var(--ink);background:var(--surface-2)}
+.rung[aria-selected="true"] .lv{color:var(--ink-2)}
+.rung-body{background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:16px 18px;min-height:74px}
+.rung-body .eyebrow{display:block;margin-bottom:6px}
+.rung-body p{font-family:var(--f-prose);font-size:16.5px;color:var(--ink)}
+
+/* ============ tools ============ */
+.tool{border:1px solid var(--rule);border-radius:5px;background:var(--surface);overflow:hidden}
+.tool-head{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;text-align:left}
+.tool-head .tn{font-weight:600;font-size:14px;font-stretch:108%}
+.tool-head .tt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--rule);padding:2px 5px;border-radius:2px;white-space:nowrap}
+.tool-head .chev{margin-left:auto;color:var(--ink-3);font-size:11px;transition:.2s}
+.tool[data-open="true"] .chev{transform:rotate(90deg)}
+.tool-body{display:none;padding:0 14px 14px;border-top:1px solid var(--rule);margin-top:-1px}
+.tool[data-open="true"] .tool-body{display:block}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:12px}
+.pc h4{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px;font-weight:500}
+.pc .p h4{color:var(--good)} .pc .c h4{color:var(--crit)}
+.pc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pc li{font-size:13px;line-height:1.45;color:var(--ink-2);padding-left:12px;position:relative}
+.pc li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:1.5px;background:var(--rule-2)}
+.fit{margin-top:12px;padding-top:11px;border-top:1px dashed var(--rule);font-size:13px;color:var(--ink-2)}
+.fit b{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:3px;font-weight:500}
+
+/* ============ deep dive ============ */
+details.deep{border:1px solid var(--rule-2);border-radius:5px;background:var(--surface-2);margin-top:4px}
+details.deep summary{
+  list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px;
+  font-size:13.5px;font-weight:600;
+}
+details.deep summary::-webkit-details-marker{display:none}
+details.deep summary .plus{font-family:var(--f-mono);color:var(--accent);font-size:15px;line-height:1}
+details.deep[open] summary{border-bottom:1px solid var(--rule)}
+details.deep summary .hint{margin-left:auto;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:400}
+.deep-body{padding:16px 18px 18px;font-size:14px;color:var(--ink-2);line-height:1.6}
+.deep-body h4{font-size:13px;margin:16px 0 6px;color:var(--ink);font-family:var(--f-mono);font-weight:600;letter-spacing:.02em}
+.deep-body h4:first-child{margin-top:0}
+.deep-body code{font-family:var(--f-mono);font-size:12.5px;background:var(--surface-3);padding:1px 5px;border-radius:3px;color:var(--ink)}
+.deep-body ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+
+/* ============ glossary term inline ============ */
+.gt{
+  border-bottom:1px dotted var(--struct);color:inherit;cursor:help;padding:0;font:inherit;
+}
+.gt:hover{border-bottom-style:solid;color:var(--struct)}
+
+/* ============ the map ============ */
+.hero{padding:52px 0 34px;border-bottom:1px solid var(--rule)}
+.hero h1{font-size:clamp(32px,5.6vw,54px);line-height:1;font-stretch:118%;letter-spacing:-.03em;margin:14px 0 18px;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.arc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:8px}
+.arc-col{display:flex;flex-direction:column;gap:8px}
+.arc-col > .eyebrow{display:flex;align-items:center;gap:7px;padding-bottom:7px;border-bottom:1px solid var(--rule-2);color:var(--ink-2)}
+.arc-col > .eyebrow .idx{color:var(--accent);font-weight:600}
+.mapcard{
+  text-align:left;border:1px solid var(--rule);border-radius:4px;background:var(--surface);
+  padding:12px 13px;transition:.15s;display:flex;flex-direction:column;gap:5px;
+}
+.mapcard:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mapcard .n{font-family:var(--f-mono);font-size:10px;color:var(--ink-3);letter-spacing:.08em}
+.mapcard .t{font-size:13.5px;font-weight:600;line-height:1.25;font-stretch:106%}
+.mapcard .d{font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.mapcard:hover .n{color:var(--accent)}
+
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.principle{background:var(--surface);padding:18px 19px}
+.principle .num{font-family:var(--f-mono);font-size:10px;color:var(--accent);letter-spacing:.1em}
+.principle h3{font-size:14.5px;margin:6px 0 6px}
+.principle p{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+
+/* ============ stack matrix ============ */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--surface)}
+table.matrix{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+table.matrix th,table.matrix td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule)}
+table.matrix thead th{
+  position:sticky;top:0;background:var(--surface-2);font-family:var(--f-mono);font-size:9.5px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);font-weight:500;z-index:2;
+  border-bottom:1px solid var(--rule-2);
+}
+table.matrix tbody tr:hover{background:var(--surface-2)}
+table.matrix td.stagecell{font-weight:500;white-space:nowrap;position:sticky;left:0;background:var(--surface);z-index:1}
+table.matrix tbody tr:hover td.stagecell{background:var(--surface-2)}
+table.matrix td.stagecell .n{font-family:var(--f-mono);font-size:10px;color:var(--ink-3);margin-right:7px}
+.score{display:flex;gap:3px;align-items:center}
+.score i{width:9px;height:9px;border-radius:2px;background:var(--surface-3);border:1px solid var(--rule)}
+.score i.on{background:var(--s4);border-color:var(--s4)}
+.score[data-v="3"] i.on{background:var(--s5);border-color:var(--s5)}
+.scorekey{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:10px}
+.scorekey span{display:flex;align-items:center;gap:6px}
+
+.arche{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:18px}
+.arche button{
+  border:1px solid var(--rule);border-radius:4px;background:var(--surface);padding:11px 12px;text-align:left;
+  transition:.15s;
+}
+.arche button:hover{border-color:var(--rule-2)}
+.arche button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.arche .an{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.arche .ad{display:block;font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.35}
+.verdict{display:grid;gap:14px}
+.verdict .pick{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.verdict .pick .lab{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.verdict .pick .val{font-size:21px;font-weight:700;font-stretch:114%;color:var(--accent)}
+
+/* ============ maturity check ============ */
+.q{border-bottom:1px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.q:last-of-type{border-bottom:none}
+.q .qt{font-size:14px;font-weight:600;display:flex;gap:9px;align-items:baseline}
+.q .qt .n{font-family:var(--f-mono);font-size:10px;color:var(--ink-3)}
+.q .qd{font-size:12.5px;color:var(--ink-3);grid-column:1;line-height:1.4}
+.seg{display:flex;gap:2px;grid-row:span 2;align-self:center}
+.seg button{
+  width:34px;height:30px;border:1px solid var(--rule);background:var(--surface);
+  font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);border-radius:3px;transition:.12s;
+}
+.seg button:hover{border-color:var(--rule-2);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:#fff;font-weight:600}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#08161f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#08161f}}
+
+.profile{display:flex;flex-direction:column;gap:7px}
+.prow{display:grid;grid-template-columns:158px minmax(0,1fr) 30px;gap:12px;align-items:center}
+.prow .pl{font-size:12.5px;color:var(--ink-2);text-align:right;line-height:1.2}
+.ptrack{position:relative;height:16px;background:var(--surface-3);border-radius:3px;overflow:hidden}
+.pfill{height:100%;border-radius:3px 4px 4px 3px;transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.ptick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-3);opacity:.55}
+.prow .pv{font-family:var(--f-mono);font-size:12px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.hero-num{display:flex;align-items:baseline;gap:10px}
+.hero-num .v{font-family:var(--f-mono);font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.hero-num .of{font-family:var(--f-mono);font-size:14px;color:var(--ink-3)}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:10px;
+  letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid;
+}
+.pill.good{color:var(--good);border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.pill.warn{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.pill.crit{color:var(--crit);border-color:var(--crit);background:color-mix(in srgb,var(--crit) 10%,transparent)}
+.gap-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.gap-item:last-child{border-bottom:none}
+.gap-item .rank{font-family:var(--f-mono);font-size:11px;color:var(--accent);padding-top:2px}
+.gap-item .gt2{font-size:14px;font-weight:600}
+.gap-item .gd{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+
+/* ============ glossary ============ */
+.gsearch{
+  width:100%;max-width:340px;padding:9px 12px;border:1px solid var(--rule);border-radius:4px;
+  background:var(--surface);color:var(--ink);font-family:var(--f-mono);font-size:13px;
+}
+.gsearch::placeholder{color:var(--ink-3)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin-top:16px}
+.gentry{background:var(--surface);padding:15px 17px;scroll-margin-top:80px}
+.gentry dt{font-size:14px;font-weight:600;font-stretch:106%;margin-bottom:5px}
+.gentry dd{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.gentry.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:var(--accent-soft)}100%{background:var(--surface)}}
+
+footer.foot{border-top:1px solid var(--rule);margin-top:44px;padding:22px var(--pad) 0;font-size:12.5px;color:var(--ink-3);max-width:920px}
+
+/* ============ responsive ============ */
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  #railToggle{display:grid}
+  aside.rail{
+    position:fixed;inset:54px auto 0 0;width:min(320px,86vw);z-index:35;
+    transform:translateX(-102%);transition:transform .25s ease;background:var(--ground);
+    box-shadow:var(--shadow);
+  }
+  body[data-rail="open"] aside.rail{transform:none}
+  .scrim{display:none;position:fixed;inset:54px 0 0;background:rgba(6,18,30,.42);z-index:30}
+  body[data-rail="open"] .scrim{display:block}
+  .topnav{display:none}
+}
+@media (max-width:640px){
+  .ladder{grid-template-columns:repeat(2,1fr)}
+  .pc{grid-template-columns:1fr}
+  .prow{grid-template-columns:104px minmax(0,1fr) 26px}
+  .prow .pl{font-size:11.5px}
+  .q{grid-template-columns:1fr}
+  .seg{grid-row:auto}
+  .hero h1{font-size:30px}
+}
+</style>
+
+<header class="top">
+  <button id="railToggle" class="icon-btn" aria-label="Open sections" aria-expanded="false">&#8801;</button>
+  <div class="brand"><span class="dot"></span>Data&nbsp;Engineering&nbsp;Atlas</div>
+  <div class="spacer"></div>
+  <nav class="topnav" id="topnav" aria-label="Primary"></nav>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark" title="Light / dark">&#9681;</button>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="layout">
+  <aside class="rail" id="rail" aria-label="Stages"></aside>
+  <main>
+    <section class="view" id="view-map" data-active="true"></section>
+    <section class="view" id="view-stage"></section>
+    <section class="view" id="view-stacks"></section>
+    <section class="view" id="view-maturity"></section>
+    <section class="view" id="view-glossary"></section>
+    <footer class="foot">
+      <p><strong>Data Engineering Atlas</strong> &mdash; a first-principles map of the practice, written for the people who fund it as much as the people who build it.</p>
+      <p style="margin-top:6px">Tool assessments are judgements about product categories as they stand today, not endorsements; every vendor moves fast, so treat the shape of the trade-off as the durable part and re-check the specifics before you commit budget.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+const ARCS = [
+  {k:"capture", label:"Capture", blurb:"Getting data into a place where it can be worked on at all."},
+  {k:"refine",  label:"Refine &amp; trust", blurb:"Making it correct, understood, documented and safe."},
+  {k:"meaning", label:"Meaning", blurb:"Agreeing what the data means &mdash; the layer AI depends on."},
+  {k:"use",     label:"Use &amp; run", blurb:"Getting it into decisions, and keeping the whole thing alive."}
+];
+
+const STAGES = [
+{
+  n:"00", id:"purpose", arc:"capture", name:"Purpose &amp; Data Products",
+  one:"Decide what data is for before you move a byte",
+  plain:"Every data initiative should start from a decision someone is trying to make or an action someone is trying to take. A <b>data product</b> is the answer to one of those: a curated, documented, owned set of data with a named consumer and an explicit promise about quality and freshness &mdash; not simply a table that someone once built and never deleted.",
+  why:"Data has no value sitting still. Value appears only at the moment it changes a decision or triggers an action. Working backwards from that moment tells you exactly which data you need, how fresh it must be and how accurate &mdash; and, just as usefully, what you can stop collecting, storing and paying for.",
+  analogy:"A warehouse full of parts is not a factory. What turns parts into a factory is knowing which product you are building.",
+  maturity:[
+    {l:"Request-driven", d:"Work arrives as tickets. Nobody owns a dataset end to end, so every new question spawns a new pipeline and another version of the truth."},
+    {l:"Use-case led", d:"A handful of priority use cases are written down and sequenced. Ownership is informal &mdash; in practice it means whoever built the thing."},
+    {l:"Named products", d:"Important datasets are registered as products, each with a named owner, a described consumer and a documented refresh schedule."},
+    {l:"Contracted", d:"Products carry explicit contracts covering schema, freshness and quality thresholds, plus a change process. Producers are accountable when they break them."},
+    {l:"Managed portfolio", d:"Products carry usage and cost telemetry, are funded against business outcomes, reviewed like any other portfolio, and formally retired when the outcome disappears."}
+  ],
+  signals:[
+    "Nobody can name the owner of your ten most-used tables.",
+    "Two teams report the same KPI with different numbers and each defends their own.",
+    "You cannot say what a dataset costs to run, or who consumed it last month."
+  ],
+  ai:"An agent will use whatever data it can reach, without asking whether it should. Without owned products that state their purpose and quality, you have no basis for saying which of an agent's answers are accountable &mdash; and no one to call when they are not.",
+  deep:"<h4>What a data product actually contains</h4><p>The useful definition is behavioural, not technical. A dataset is a product when it has all six of: a named owner, a described consumer, a documented purpose, a stated refresh cadence, published quality expectations, and a route for consumers to complain.</p><h4>Data contracts</h4><p>A contract turns those promises into something a machine can check &mdash; schema, types, nullability, allowed values, freshness, volume bounds. Its real power is <em>where it fails</em>: a contract breaks the producer's build, whereas its absence breaks the CFO's dashboard three weeks later.</p><h4>Working backwards</h4><p>Write the decision first, in one sentence: <code>Which customers should the retention team call this week?</code> Then the action, the actor, the cadence, the tolerance for error. Only then the data. Requirements gathered this way tend to be a third the size of requirements gathered by asking people what data they want.</p><h4>Funding</h4><p>Platform capability is funded centrally as infrastructure; data products are funded by the domain that benefits. Mixing the two is the most common reason data programmes stall at year two &mdash; the central budget is exhausted building things nobody has committed to using.</p>",
+  tools:[
+    {n:"Data contracts (open specifications)", t:"practice", pros:["Turns a vague promise into a machine-checkable artefact","Fails the producer's build rather than the consumer's dashboard","Vendor-neutral &mdash; works over dbt, Spark, Kafka, APIs"], cons:["Needs producer-side discipline that source-system teams often resist","Tooling is young and standards are still competing","Worthless without a named owner to hold accountable"], fit:"Start here if your recurring pain is silent upstream schema changes."},
+    {n:"Product registries in a catalog &mdash; Atlan, Collibra, data.world", t:"platform", pros:["Gives products a shop-front: search, owner, documentation, request access","Connects ownership to lineage and quality already held in the catalog","Business-friendly interface non-engineers will actually open"], cons:["Becomes a graveyard of stale entries unless registration is automated","Licence cost is significant and scales with users, not value","Buying the catalog does not create the ownership it displays"], fit:"Worth it once you have more than about fifty datasets that matter and several consuming teams."},
+    {n:"Data mesh operating model", t:"practice", pros:["Puts ownership where the domain knowledge already is","Scales past the point where one central team becomes the bottleneck","Forces the product and contract discipline above to be real"], cons:["Demands engineering capability inside every domain, which most enterprises lack","Without a strong central platform it degrades into fragmentation","Frequently adopted as vocabulary rather than as an operating change"], fit:"Sensible for large federated enterprises; usually wrong below a few hundred data staff."}
+  ]
+},
+{
+  n:"01", id:"ingest", arc:"capture", name:"Sources &amp; Ingestion",
+  one:"Get data out of the systems where it is born",
+  plain:"The systems that run your business &mdash; ERP, CRM, core banking, point of sale, machines, SaaS apps &mdash; hold data in the shape that makes those systems fast, not the shape that makes analysis possible. Ingestion is the practice of copying or streaming that data somewhere it can be analysed without slowing the business down.",
+  why:"Two hard facts force this stage into existence. A system optimised to record one transaction at a time is very bad at scanning ten years of them. And no single system holds the whole picture of a customer, a product or a shipment. So you copy &mdash; and the instant you copy, you take on two permanent obligations: keeping the copy fresh, and keeping it faithful.",
+  analogy:"Reading a meter. You can walk out and take a reading each night, or wire in a live feed that reports every change as it happens. The second costs more and tells you more; the trick is knowing which readings are worth the wire.",
+  maturity:[
+    {l:"Manual extracts", d:"CSVs, spreadsheet exports and hand-run scripts. Nobody is certain the numbers were pulled the same way twice."},
+    {l:"Scheduled batch", d:"Nightly jobs on a scheduler. Failures are found in the morning, usually by the consumer rather than the team."},
+    {l:"Managed &amp; monitored", d:"Connectors are managed, runs are logged and alerted, failed loads can be re-run safely without creating duplicates."},
+    {l:"Change-driven", d:"Change data capture on the systems that warrant it, with schema-drift handling and a raw immutable landing zone that supports replay."},
+    {l:"Declarative &amp; self-healing", d:"Pipelines are declared as code with contracts, tested in CI, auto-recovering, cost-observed, and new sources onboard in days through a paved path."}
+  ],
+  signals:[
+    "A source system upgrade breaks reporting and you find out from a user.",
+    "Nobody can re-create last quarter's numbers because the extract was overwritten.",
+    "The answer to 'how fresh is this?' is different for every dashboard, and unwritten."
+  ],
+  ai:"Agents make freshness consequential. A person tolerates a dashboard that is a day old because they know it is a day old. An agent asked to act on today's stock position and handed yesterday's will act on it, immediately and confidently.",
+  deep:"<h4>The four capture patterns</h4><ul><li><b>Full extract</b> &mdash; copy everything each time. Simple, safe, and unusable above a certain size.</li><li><b>Incremental</b> &mdash; copy what changed since a watermark. Cheap, but misses hard deletes and out-of-order updates.</li><li><b>Change data capture</b> &mdash; read the database's own transaction log. Faithful, near-real-time, and light on the source, at the price of real operational complexity.</li><li><b>Event streaming</b> &mdash; the source emits events as facts. The best fidelity available, but only if the source application is built to do it.</li></ul><h4>Idempotency and replay</h4><p>The single most valuable property of an ingestion pipeline is that running it twice produces the same result as running it once. Land raw data immutably, partitioned by arrival, and never transform in place &mdash; that one habit converts most production incidents from an investigation into a re-run.</p><h4>Schema drift</h4><p>Sources change without telling you. Mature pipelines detect a new or altered column, quarantine the affected rows, alert the owner and keep running rather than either crashing or silently dropping the change.</p><h4>Cost shape</h4><p>Managed connectors are priced per row changed, which is wonderful at pilot scale and occasionally shocking at production scale. Model the cost against your true monthly change volume, not your table size, before signing.</p>",
+  tools:[
+    {n:"Fivetran, and managed connector services", t:"managed saas", pros:["Hundreds of maintained connectors; a source is often live in an afternoon","Vendor absorbs API changes and schema drift for you","Frees a scarce engineering team from unglamorous plumbing"], cons:["Consumption pricing on changed rows can escalate sharply and unpredictably","Limited control when a connector's logic is not quite what you need","Data leaves your perimeter through the vendor's plane unless you self-host"], fit:"The default for SaaS sources when engineering time is scarcer than money."},
+    {n:"Airbyte, Meltano and open-source connector frameworks", t:"open source", pros:["Self-hostable, so data need never leave your network","No per-row pricing; cost is the infrastructure you already run","Connectors can be forked and fixed when they misbehave"], cons:["You now own connector reliability, and the long tail is uneven","Real platform-engineering effort to operate at enterprise scale","Total cost of ownership is often understated at the point of decision"], fit:"Good where data residency is non-negotiable or connector volume is high enough that per-row pricing hurts."},
+    {n:"Debezium with Kafka / Confluent", t:"streaming", pros:["Log-based capture is the most faithful view of an operational database","One event stream serves analytics, search, caches and microservices at once","Latency measured in seconds, and replayable from the log"], cons:["A genuinely distributed system to run &mdash; the skills are scarce and expensive","Overkill when the business decision cadence is daily","Schema evolution across a shared event bus needs firm governance"], fit:"Justified when a decision genuinely cannot wait for the nightly batch."},
+    {n:"Cloud-native services &mdash; Azure Data Factory, AWS Glue/DMS, Google Dataflow", t:"hyperscaler", pros:["Already inside your existing contract, network and identity model","Integrated with the platform's monitoring, secrets and cost tooling","No new vendor to assess, procure or secure"], cons:["Connector libraries are thinner than the specialists' for SaaS sources","Development experience is often clunkier and more low-level","Deepens lock-in to one cloud's operational model"], fit:"The path of least resistance when you are committed to a single hyperscaler."}
+  ]
+},
+{
+  n:"02", id:"storage", arc:"capture", name:"Storage Foundations",
+  one:"Where data lands, and in what shape",
+  plain:"Once data arrives it has to live somewhere. A <b>warehouse</b> is a strict, highly tuned database for structured data. A <b>lake</b> is cheap open storage that will accept anything, structured or not. A <b>lakehouse</b> is a lake with a layer on top that gives it the reliability of a warehouse &mdash; which is why most enterprises are converging on it.",
+  why:"Storage has become cheap and compute has become elastic, and separating the two changes the question you are asking. It is no longer 'how much can we afford to keep?' but 'what guarantees does this data need?' &mdash; can two jobs write at once without corrupting it, can you see what it looked like last Tuesday, can a different engine read it without asking anyone's permission.",
+  analogy:"A lake is a car park: anything can pull in, nothing is arranged. A warehouse is a valet garage: strict rules on entry, instant retrieval. A lakehouse is the car park with a valet system bolted on &mdash; the openness of one, the guarantees of the other.",
+  maturity:[
+    {l:"Scattered", d:"Data lives in application databases, file shares and personal drives. Nobody holds a full inventory of where it all is."},
+    {l:"Central store", d:"A warehouse or lake exists and most data lands there, but formats and conventions vary by whoever built each area."},
+    {l:"Zoned", d:"Clear raw, refined and curated zones with naming and partitioning standards, and access granted by zone."},
+    {l:"Open table format", d:"An open format such as Delta or Iceberg gives transactions, time travel and schema enforcement, so multiple engines can read the same copy safely."},
+    {l:"Single governed copy", d:"One physical copy of each dataset, catalog-governed, queried by many engines, with lifecycle and cost policy applied automatically."}
+  ],
+  signals:[
+    "The same dataset exists in four places and nobody knows which is authoritative.",
+    "Answering a regulator's question about last year's data means restoring backups.",
+    "Storage spend rises every month and nobody can attribute it to a team or a use case."
+  ],
+  ai:"Model training and retrieval both want to sweep across everything at once. If your data is split across systems that cannot read each other's copies, every AI project begins by paying to duplicate the estate &mdash; and every duplicate becomes another copy to govern, secure and keep in step.",
+  deep:"<h4>Why an open table format matters</h4><p>Parquet files in object storage are cheap but offer no transactions: a reader can catch a writer mid-flight and see a half-written table. Delta Lake, Apache Iceberg and Hudi add a metadata layer that provides atomic commits, snapshot isolation, time travel, schema evolution and efficient deletes. That layer is what makes cheap storage safe to build a business on, and it is why the format &mdash; not the vendor &mdash; is now the important architectural choice.</p><h4>Iceberg as the truce</h4><p>Effectively every major platform now reads and increasingly writes Iceberg. Choosing an open format is the most durable insurance available against being locked into a compute vendor, because the data stays readable by whatever engine comes next.</p><h4>The unglamorous failure modes</h4><ul><li><b>Small files</b> &mdash; streaming ingestion creates millions of tiny files and query performance collapses. Compaction is not optional.</li><li><b>Partitioning</b> &mdash; partition by what people filter on, usually date. Over-partitioning is as damaging as none.</li><li><b>Egress</b> &mdash; moving data out of a cloud costs real money and is a favourite lever of incumbency.</li></ul><h4>Warehouse or lakehouse?</h4><p>If your data is overwhelmingly structured, your volumes are moderate and SQL is your team's native language, a managed warehouse will get you further faster. If you have significant semi-structured or unstructured data, machine learning ambitions, or volumes where storage cost is a line item leadership notices, the lakehouse wins.</p>",
+  tools:[
+    {n:"Databricks (Delta Lake, Unity Catalog)", t:"lakehouse", pros:["Strongest story for combining analytics, engineering and machine learning on one copy","Unity Catalog gives genuinely unified governance across data and AI assets","Handles unstructured and semi-structured data natively, which matters for AI"], cons:["Steeper skills curve than a warehouse; Spark concepts leak into daily work","Cost management requires active attention or clusters quietly burn money","Business-user self-service is weaker than a BI-first platform"], fit:"The default when AI and machine learning are central rather than an afterthought."},
+    {n:"Snowflake", t:"warehouse", pros:["Exceptional ease of operation &mdash; very little to tune or administer","Mature governance, sharing and marketplace capability","Predictable, well-understood SQL performance at scale"], cons:["Credit-based pricing punishes undisciplined usage patterns","Historically weaker for unstructured data and deep ML workloads","Storage and compute are open, but the operational surface remains proprietary"], fit:"Strong choice for a structured, SQL-centric estate with many analyst consumers."},
+    {n:"Microsoft Fabric / OneLake", t:"hyperscaler", pros:["Deep integration with Power BI and the wider Microsoft estate most enterprises already own","Single capacity-based commercial model that finance departments find legible","Purview governance and Entra identity come as part of the package"], cons:["A young platform: components mature at different rates and change fast","Capacity model can throttle unpredictably under mixed workloads","Strongly ties the analytics estate to one vendor's roadmap"], fit:"Compelling if you are Microsoft-centric and Power BI is already the reporting standard."},
+    {n:"Object storage plus Iceberg (S3, ADLS, GCS)", t:"open", pros:["The cheapest possible durable storage, with full format portability","Any engine can be pointed at the same copy &mdash; no re-platforming to switch","Maximum negotiating leverage with every compute vendor"], cons:["You assemble and operate catalog, compaction and governance yourself","Needs real platform engineering; not a shortcut for a small team","Performance tuning is your problem, not a vendor's"], fit:"The right foundation for organisations with strong engineering and a long horizon."}
+  ]
+}
+,
+{
+  n:"03", id:"transform", arc:"refine", name:"Modelling &amp; Transformation",
+  one:"Turn system-shaped data into business-shaped tables",
+  plain:"Raw data speaks the language of the system that produced it: cryptic codes, duplicated records, dates in four formats. Transformation is where it is cleaned, joined, de-duplicated and reshaped into tables that describe the business &mdash; customers, orders, claims &mdash; in terms a person recognises.",
+  why:"A source system encodes its own vocabulary; a decision needs the vocabulary of the business. Somebody has to translate. The only question is whether that translation happens once, in the open, where it can be reviewed and challenged &mdash; or forty times, privately, inside forty spreadsheets that quietly disagree.",
+  analogy:"Bronze, silver, gold. Raw ore exactly as it arrived; refined metal you can rely on; finished parts shaped for a particular job. You keep all three, because when a part is wrong you need the ore to prove why.",
+  maturity:[
+    {l:"Spreadsheet logic", d:"Business rules live in analysts' workbooks and personal SQL. They leave when the analyst does."},
+    {l:"Scripted", d:"Transformation runs as code on a schedule, but it is bespoke, sparsely documented and understood by one or two people."},
+    {l:"Layered &amp; modular", d:"Clear raw, refined and curated layers; reusable models; version control; a dependency graph that can be seen rather than guessed."},
+    {l:"Tested &amp; orchestrated", d:"Automated tests on every run, documented lineage, CI on pull requests, incremental processing and safe backfills."},
+    {l:"Governed logic", d:"Business logic is defined once and reused everywhere, with peer review, ownership per model, and cost and performance tracked per transformation."}
+  ],
+  signals:[
+    "The same business rule is implemented differently in the warehouse and in a report.",
+    "Nobody dares change a pipeline because nobody knows what depends on it.",
+    "Reprocessing last month means an engineer babysitting a job overnight."
+  ],
+  ai:"An AI assistant writing SQL against raw tables must rediscover every rule your team already encoded &mdash; which currency, which exclusions, which test accounts. Every rule you push into shared, documented models is a rule the model no longer has to guess.",
+  deep:"<h4>The layer that earns its keep</h4><p>Bronze is a faithful copy of the source, never edited. Silver is cleaned, conformed and de-duplicated &mdash; one row per real-world thing. Gold is shaped for consumption: aggregates, wide tables, marts. The value of keeping all three is that any dispute can be traced back to the ore.</p><h4>Choosing a modelling style</h4><ul><li><b>Dimensional (Kimball)</b> &mdash; facts and dimensions. Still the best default for analytics: intuitive, well tooled, understood by everyone you might hire.</li><li><b>Data Vault</b> &mdash; hubs, links, satellites. Excellent auditability and change tolerance, at the cost of complexity and many joins. Common in banking and insurance.</li><li><b>Wide denormalised tables</b> &mdash; one big table per subject. Cheap on modern columnar engines and pleasant for BI tools, but duplicates logic if it is the only layer.</li></ul><h4>Non-negotiable engineering properties</h4><ul><li><b>Idempotent</b> &mdash; a re-run produces the same answer, never doubled rows.</li><li><b>Incremental with a full-refresh escape hatch</b> &mdash; cheap day to day, correctable when logic changes.</li><li><b>Tested</b> &mdash; uniqueness, referential integrity, accepted values and freshness on every run.</li></ul><h4>Orchestration</h4><p>Something must decide what runs when, and what to do when a step fails. Airflow remains the incumbent; Dagster and Prefect are more modern and asset-aware; every platform ships its own scheduler. The choice matters less than having one place where the dependency graph and the failure history live.</p>",
+  tools:[
+    {n:"dbt", t:"transformation", pros:["Made software engineering practice normal in analytics: version control, tests, review, docs","Huge talent pool and ecosystem &mdash; hiring for it is easy","Generates lineage and documentation as a by-product of the work"], cons:["SQL-only by design; heavy Python or streaming work needs another tool","Very large projects need real discipline or the model graph sprawls","Commercial cloud tier costs escalate with seat count"], fit:"The default transformation layer for almost any SQL-based warehouse or lakehouse."},
+    {n:"Apache Spark / Databricks notebooks and jobs", t:"engine", pros:["Handles any data shape and any scale, structured or not","One engine for transformation, machine learning and streaming","Python, SQL and Scala side by side for teams with mixed skills"], cons:["Notebook culture produces unreviewed, unrepeatable code unless firmly governed","Requires genuine engineering skill; not an analyst tool","Cluster cost is easy to leave running and hard to attribute"], fit:"Necessary when volumes, unstructured data or ML take you beyond SQL."},
+    {n:"Visual ETL &mdash; Matillion, Coalesce, Informatica, Azure Data Factory flows", t:"low-code", pros:["Accessible to a much wider group than code-first tooling","Fast for straightforward, well-understood movement and mapping","Often already licensed and staffed in large enterprises"], cons:["Version control, code review and testing are weak or absent","Logic hides inside proprietary graphical objects and resists diffing","Skills are vendor-specific, and migration later is expensive"], fit:"Reasonable where the team is analyst-heavy and the transformations are genuinely simple."},
+    {n:"SQLMesh and the newer declarative frameworks", t:"transformation", pros:["Understands your SQL well enough to plan safe, incremental changes","Virtual data environments make testing a change genuinely cheap","Column-level lineage derived from the code itself"], cons:["Much smaller community and hiring pool than the incumbent","Fewer integrations and less battle-testing at enterprise scale","Another framework for the team to learn and support"], fit:"Worth evaluating for new builds where change safety and compute cost dominate."}
+  ]
+},
+{
+  n:"04", id:"metadata", arc:"refine", name:"Metadata, Catalog &amp; Lineage",
+  one:"Know what you have, where it came from, and what breaks",
+  plain:"Metadata is data about your data: what a table contains, who owns it, when it last refreshed, which report depends on it, whether it holds personal information. A <b>catalog</b> is the searchable index of all of it. <b>Lineage</b> is the map of what flows into what &mdash; so you can trace a number back to its source, or forward to everything that breaks if you change it.",
+  why:"Above a few hundred tables, memory stops working. Without an index, people either ask a colleague, or rebuild what already exists. The second is worse: it multiplies both cost and disagreement. A catalog exists so that the cheapest action is to reuse rather than rebuild.",
+  analogy:"A library without a catalogue is a pile of books. Everything you own is technically there; nothing can be found; and the second copy of a book is cheaper to buy than the first is to locate.",
+  maturity:[
+    {l:"Tribal", d:"Knowledge lives in people's heads and a wiki page last edited two years ago."},
+    {l:"Inventoried", d:"A list of tables exists, maintained by hand, and is already partly wrong."},
+    {l:"Automated catalog", d:"Technical metadata is harvested automatically; search works; owners and descriptions are attached to the assets that matter."},
+    {l:"Lineage to column level", d:"End-to-end lineage from source to dashboard, at column granularity, used for genuine impact analysis before changes ship."},
+    {l:"Active metadata", d:"Metadata drives behaviour &mdash; access policies, quality alerts, cost attribution and retrieval by AI systems all read from the catalog."}
+  ],
+  signals:[
+    "New analysts take months to become productive because nothing is discoverable.",
+    "A schema change ships and something downstream breaks that nobody predicted.",
+    "You cannot answer, quickly, where personal data sits across the estate."
+  ],
+  ai:"The catalog is how an agent knows what exists. Retrieval over well-described, well-owned assets is dramatically more accurate than retrieval over a schema dump, because the description tells the model what a column <em>means</em> rather than only what it is called. In an agent estate, catalog quality becomes an accuracy lever, not a hygiene item.",
+  deep:"<h4>Three kinds of metadata</h4><ul><li><b>Technical</b> &mdash; schemas, types, partitions, sizes. Harvested automatically; nearly free.</li><li><b>Business</b> &mdash; what it means, who owns it, how it should be used. Written by people, and the part that always lags.</li><li><b>Operational</b> &mdash; freshness, run history, failures, cost, actual usage. The most underrated: usage data tells you which of your assets deserve investment and which can be retired.</li></ul><h4>Lineage granularity</h4><p>Table-level lineage answers 'what feeds this?'. Column-level lineage answers the question people actually ask: 'if I change this one field, what breaks?' The step up in value is large, and only column-level lineage supports credible impact analysis.</p><h4>Active rather than passive</h4><p>A passive catalog is a website people are told to visit. An active catalog is wired into the platform: a tag applied there propagates an access policy, triggers a quality check, routes an alert. That is the difference between a catalog that decays and one that is load-bearing.</p><h4>Buy or use what you have</h4><p>Databricks Unity Catalog and Microsoft Purview arrive with the platform and cover the technical layer well. Independent catalogs earn their licence when you must span many platforms, when regulatory stewardship workflow matters, or when non-technical stewards are genuinely expected to participate.</p>",
+  tools:[
+    {n:"Databricks Unity Catalog", t:"native", pros:["One governance and lineage model across tables, files, models and dashboards","Lineage captured automatically from execution rather than declared by hand","No integration effort inside the Databricks estate"], cons:["Strongest inside Databricks; coverage of the wider estate is partial","Business glossary and stewardship workflow are lighter than specialists'","Reinforces platform lock-in as it becomes load-bearing"], fit:"The obvious answer if Databricks is your platform and your estate is mostly on it."},
+    {n:"Microsoft Purview", t:"native", pros:["Broad scanning across Azure, Microsoft 365, Power BI and on-premises sources","Included in enterprise agreements many organisations already hold","Joins data governance to information protection and compliance labelling"], cons:["Scanning coverage and lineage depth vary considerably by source","User experience is widely reported as slow and unintuitive","Configuration and tuning effort is routinely underestimated"], fit:"Natural for Microsoft-heavy enterprises with compliance obligations."},
+    {n:"Collibra, Alation, Atlan", t:"independent", pros:["Genuinely platform-agnostic across a mixed estate","Mature stewardship, glossary and policy workflow for regulated environments","Designed for business users, not only engineers"], cons:["Substantial licence cost, typically priced per user","Value depends entirely on human curation that must be resourced","Integration and rollout are projects in their own right"], fit:"Justified in regulated, multi-platform enterprises with real stewardship roles."},
+    {n:"DataHub, OpenMetadata", t:"open source", pros:["No licence cost and a fast-moving, capable community","Extensible metadata model you can shape to your organisation","Broad connector coverage across common tools"], cons:["You operate it, upgrade it and support its users","Less polished for non-technical stewards","Enterprise features such as workflow are thinner or self-built"], fit:"Good for engineering-led organisations that would rather spend effort than licence fees."}
+  ]
+},
+{
+  n:"05", id:"quality", arc:"refine", name:"Quality &amp; Observability",
+  one:"Know it is right, and know first when it is not",
+  plain:"Quality is whether the data is accurate, complete, consistent, timely, valid and unique. Observability is whether you find out quickly when one of those slips. Tests catch problems you predicted; monitoring catches the ones you did not.",
+  why:"Trust is not a feeling, it is a track record. One wrong number in front of an executive destroys more trust than fifty right ones build, and the damage lands on every dataset you own, not just the broken one. The only defence that scales is to test data the way software is tested &mdash; automatically, on every run &mdash; and to watch pipelines the way you watch a production service.",
+  analogy:"Tests are the quality checks on the production line; observability is the alarm on the factory floor. One catches the defects you know how to look for; the other tells you something unfamiliar just changed.",
+  maturity:[
+    {l:"Complaint-driven", d:"Quality problems are discovered by users, usually in a meeting, usually too late."},
+    {l:"Spot checks", d:"Some manual reconciliation, some ad hoc SQL, performed inconsistently and rarely repeated."},
+    {l:"Automated tests", d:"Uniqueness, nullability, referential integrity and freshness are asserted on every run and block bad data from publishing."},
+    {l:"Monitored", d:"Volume, distribution and schema anomalies are detected automatically, with alerts routed to the owning team and an incident process behind them."},
+    {l:"Managed &amp; published", d:"Quality is measured against agreed thresholds per data product, visible to consumers, tied to contracts, and trending is reviewed like any other service metric."}
+  ],
+  signals:[
+    "Users maintain private reconciliation spreadsheets to check your numbers.",
+    "Incidents are found downstream in a report rather than upstream in the pipeline.",
+    "Nobody can state the current quality of a critical dataset without going and looking."
+  ],
+  ai:"A human notices a figure that looks wrong and pauses. An agent does not: it computes, decides and moves on. Quality gates become the last line of defence, because there is no longer a person between a bad number and an action taken on it.",
+  deep:"<h4>The six dimensions worth measuring</h4><ul><li><b>Accuracy</b> &mdash; does it match reality?</li><li><b>Completeness</b> &mdash; is anything missing?</li><li><b>Consistency</b> &mdash; does it agree with other systems?</li><li><b>Timeliness</b> &mdash; is it current enough for the decision?</li><li><b>Validity</b> &mdash; does it conform to the rules and formats?</li><li><b>Uniqueness</b> &mdash; is each real-world thing represented once?</li></ul><h4>Tests versus monitors</h4><p>Tests are deterministic assertions written by people who know the domain: this key is unique, this amount is never negative. Monitors are statistical: this table normally receives two million rows and today received nine thousand. You need both, and they fail differently &mdash; tests should block a publish, monitors should page a human.</p><h4>Where to spend first</h4><p>Do not attempt uniform coverage. Rank datasets by consequence of being wrong, and instrument the top decile properly &mdash; freshness, volume, schema, plus the handful of business rules that actually matter. Broad shallow coverage produces alert fatigue, which is worse than no alerting because it teaches people to ignore alarms.</p><h4>Circuit breakers</h4><p>The mature pattern is to stop the line. When a critical test fails, the pipeline does not publish; consumers keep yesterday's known-good data and are told why. Serving stale-but-labelled data beats serving fresh-and-wrong data in almost every business context.</p>",
+  tools:[
+    {n:"dbt tests (with packages such as dbt-expectations)", t:"built-in", pros:["Tests live beside the transformation code and run in the same pipeline","No extra licence, no extra system to operate","Failures block publication naturally as part of the run"], cons:["Only covers what someone thought to assert","Little help with anomalies nobody anticipated","Reporting and trend analysis over results is basic"], fit:"The right first step for everyone already using dbt &mdash; start here before buying anything."},
+    {n:"Great Expectations, Soda", t:"open source", pros:["Rich, expressive validation beyond what a transformation tool offers","Works across pipelines, files and warehouses, not only SQL models","Free to adopt and inspect"], cons:["Another framework to run, version and maintain","Configuration sprawl is a common outcome without conventions","Anomaly detection is limited compared with commercial monitoring"], fit:"Good when validation must span heterogeneous systems, not just the warehouse."},
+    {n:"Monte Carlo, Anomalo, Bigeye", t:"commercial", pros:["Machine-learned baselines catch problems nobody wrote a rule for","Broad automatic coverage from day one with little configuration","Incident workflow, ownership routing and lineage-aware impact built in"], cons:["Significant annual cost, usually priced by tables monitored","Tuning is needed or alert fatigue arrives quickly","Detects that something changed; diagnosing why is still your job"], fit:"Worth it once data incidents carry real financial or regulatory consequence."},
+    {n:"Platform-native monitoring (Databricks, Snowflake, Fabric)", t:"native", pros:["No extra procurement, and it already sees your execution metadata","Freshness and volume signals are essentially free to switch on","Integrated with the platform's alerting and access model"], cons:["Shallower than dedicated tools, especially for distribution anomalies","Blind to anything outside that platform","Capabilities differ sharply between vendors and change often"], fit:"Always switch it on; treat it as the floor rather than the answer."}
+  ]
+},
+{
+  n:"06", id:"governance", arc:"refine", name:"Governance, Security &amp; Privacy",
+  one:"Who may see what, on what basis, and can you prove it",
+  plain:"Governance is the set of rules about who can use which data, for what purpose, and the machinery that enforces those rules automatically rather than by asking people to be careful. It covers access control, masking sensitive fields, classification, retention, residency and keeping an audit trail that stands up to inspection.",
+  why:"Two legitimate forces meet at this stage. The business wants data used as widely as possible, because unused data creates no value. Law, contract and duty of care require that some of it be used narrowly. Governance is what lets you say yes quickly &mdash; the rules are written down, enforced by the platform, and provable afterwards &mdash; instead of saying no slowly.",
+  analogy:"A building pass. Not a guard reading a list at every door, but one credential, checked automatically at every door, with a log of where it was used.",
+  maturity:[
+    {l:"Perimeter only", d:"If you are inside the network you can see nearly everything. Access is granted by request and rarely revoked."},
+    {l:"Role-based", d:"Groups and roles per system, maintained by hand, drifting steadily out of date as people move."},
+    {l:"Classified", d:"Sensitive data is identified and tagged, masking is applied to the obvious fields, and access is reviewed periodically."},
+    {l:"Policy as code", d:"Attribute- and tag-based policies are defined centrally and enforced consistently by the platform, including row filters and dynamic masking."},
+    {l:"Purpose-bound &amp; provable", d:"Access is granted for a stated purpose with an expiry, enforced identically for people, applications and agents, and fully auditable end to end."}
+  ],
+  signals:[
+    "Access reviews are a spreadsheet exercise nobody trusts.",
+    "Sensitive fields are protected in the warehouse but exposed in an extract or a copy.",
+    "You cannot produce, in an afternoon, a list of everyone who read a given table last quarter."
+  ],
+  ai:"This is where most agent programmes will trip. If an agent runs with a broad service account, it becomes a route around every access control you own &mdash; a user asks the agent, and the agent answers with data that user may not see. Identity must propagate through the agent to the underlying data, or the control is theatre.",
+  deep:"<h4>From roles to attributes</h4><p>Role-based control asks 'what group are you in?' and collapses under combinatorial pressure &mdash; one role per region, per function, per sensitivity level. Attribute-based control asks 'what are the properties of you, the data and the context?' and expresses policy as a rule: <code>marketing may read customer data where region matches the user's region and email is masked</code>. One rule replaces hundreds of roles.</p><h4>Tag-driven policy</h4><p>The pattern that scales: classify columns once with tags such as <code>pii.email</code>, then write policy against tags rather than table names. New tables inherit protection the moment they are classified, so the estate stays covered as it grows.</p><h4>Techniques worth knowing</h4><ul><li><b>Dynamic masking</b> &mdash; the same query returns masked values to one user and full values to another.</li><li><b>Row filters</b> &mdash; each user sees only their permitted slice of a shared table.</li><li><b>Differential privacy and synthetic data</b> &mdash; enable analysis on sensitive populations without exposing individuals.</li><li><b>Purpose limitation</b> &mdash; access is granted for a declared purpose, which is what most privacy regulation actually requires.</li></ul><h4>The agent question, concretely</h4><p>Decide early whether agents act <em>as the user</em> (inheriting their permissions, which is correct but demands identity propagation through every hop) or <em>as a service</em> (simpler, and a standing audit finding waiting to happen). Retro-fitting the first onto a system built on the second is expensive.</p>",
+  tools:[
+    {n:"Platform-native governance &mdash; Unity Catalog, Snowflake Horizon, Purview", t:"native", pros:["Enforced at the engine, so it cannot be bypassed by a clever query","No integration to build, and no extra licence to justify","Governance metadata sits next to lineage and quality already collected"], cons:["Stops at the platform boundary; a mixed estate needs several","Policy expressiveness is narrower than dedicated products","Portability is poor &mdash; policies rewritten on migration"], fit:"Always the first choice within a single-platform estate."},
+    {n:"Immuta, Privacera, Apache Ranger", t:"specialist", pros:["One policy expressed once and enforced across several platforms","Rich attribute-based and purpose-based control, plus privacy techniques","Audit evidence designed for regulators rather than engineers"], cons:["Meaningful licence and integration cost","Another control plane to operate and keep synchronised","Enforcement fidelity varies by connected platform"], fit:"Earns its place in multi-platform, heavily regulated environments."},
+    {n:"Discovery and classification &mdash; BigID, Collibra Protect, native scanners", t:"classification", pros:["Finds sensitive data you did not know you held, which is usually plenty","Automated classification is what makes tag-based policy feasible at scale","Supports subject access and retention obligations directly"], cons:["False positives require human review to stay credible","Scanning large estates costs both money and compute","Classification decays without ownership and re-scanning"], fit:"Effectively required for GDPR, DPDP, HIPAA and similar regimes at enterprise scale."},
+    {n:"Identity as the foundation &mdash; Entra ID, Okta, SCIM provisioning", t:"identity", pros:["One source of truth for who someone is and what they may do","Group changes propagate automatically as people join, move and leave","Prerequisite for propagating identity through applications and agents"], cons:["Only as good as the joiner-mover-leaver process feeding it","Group sprawl reproduces the role explosion elsewhere","Data teams often treat it as somebody else's problem"], fit:"Fix this first &mdash; every control above inherits its weaknesses."}
+  ]
+}
+,
+{
+  n:"07", id:"semantic", arc:"meaning", name:"Semantic Layer",
+  one:"One definition of revenue, used by everybody",
+  plain:"A semantic layer is where the business meaning of your data lives: what each metric is called, exactly how it is calculated, which dimensions you may slice it by, and which tables it comes from. It is defined once, kept under version control like code, and served to every dashboard, notebook, API and AI model that asks &mdash; so they cannot each invent their own answer.",
+  why:"The same calculation gets rewritten in every tool that touches the data: once in a dashboard, once in a finance spreadsheet, once in a model, once in the board pack. Every rewrite is an opportunity to disagree, and disagreements surface in the worst possible room. A semantic layer removes the rewrite. The calculation exists in exactly one place and every consumer is routed through it.",
+  analogy:"A dictionary the whole company is obliged to use &mdash; and not a glossary that describes what people mean by a word, but a definition that actually computes the number.",
+  maturity:[
+    {l:"Every tool for itself", d:"Each BI tool, spreadsheet and script carries its own version of the logic. Numbers disagree and reconciliation is a standing meeting."},
+    {l:"Documented definitions", d:"A glossary exists describing what metrics mean. Nothing enforces it, so the documentation and the code drift apart."},
+    {l:"Single BI model", d:"Metrics are defined once inside the primary BI platform. Consistent for anyone using that tool, invisible to everyone else."},
+    {l:"Headless semantic layer", d:"Metrics are defined as code, independent of any tool, and served by API to BI, notebooks, applications and models alike."},
+    {l:"Governed &amp; machine-consumed", d:"Definitions are owned, reviewed, versioned and certified; every consumer including AI systems queries through them; drift is detectable and rare."}
+  ],
+  signals:[
+    "Two decks in the same meeting show different revenue for the same quarter.",
+    "New dashboards need an analyst to re-derive rules that already exist elsewhere.",
+    "Nobody can say authoritatively whether a metric excludes intercompany trade."
+  ],
+  ai:"This is the single highest-leverage stage for AI. A language model asked for last quarter's net revenue will write SQL against raw tables and return something plausible, unverifiable and often wrong. Pointed at a semantic layer, it stops authoring logic and starts requesting a defined metric &mdash; and gets the company's answer, with the company's rules, every time. A semantic layer is what turns a data chatbot into something you would let near a board pack.",
+  deep:"<h4>What is actually in a definition</h4><p>A metric definition names the measure, the aggregation, the source model, the filters that always apply, the dimensions it may legally be sliced by, the grain, and the owner. That last field is what makes it governable: a metric with no owner is a rumour.</p><h4>Headless, and why it matters</h4><p>A semantic layer inside a BI tool serves only that tool. A headless layer sits below all of them and exposes SQL, REST or GraphQL interfaces, so a Power BI report, a Python notebook, an embedded application and an LLM all receive identical numbers. As soon as you have more than one consumption route &mdash; and adding AI guarantees you do &mdash; headless is the only structure that holds.</p><h4>Where it sits</h4><p>Between your curated tables and every consumer. It does not store data. It translates a request such as <code>net_revenue by region for last quarter</code> into the correct query against the correct tables, applying the agreed rules and, if it is any good, the right pre-aggregation for speed.</p><h4>The hard part is not technical</h4><p>Agreeing the definitions is the work. Expect finance, sales and operations to hold three defensible versions of 'active customer'. The layer forces the argument to happen once, explicitly, with a named owner &mdash; which is precisely why it is often resisted, and precisely why it pays.</p><h4>Semantic layer versus ontology</h4><p>They are complementary and frequently confused. The semantic layer agrees your <em>measures</em> &mdash; how revenue is computed. An ontology agrees your <em>things</em> and how they connect &mdash; that revenue belongs to a contract, held by a customer, served from a site. Most enterprises need the semantic layer first; ontology becomes urgent when questions are about relationships rather than aggregates.</p>",
+  tools:[
+    {n:"dbt Semantic Layer (MetricFlow)", t:"metrics as code", pros:["Metrics live beside the models that produce them, under the same review process","Strong fit for teams already invested in dbt","Serves BI tools, notebooks and applications through one interface"], cons:["Requires the commercial tier for the served layer, which changes the cost profile","Less mature than long-established BI-native modelling languages","Performance depends on the underlying warehouse and your aggregation strategy"], fit:"The natural choice where dbt is already the transformation standard."},
+    {n:"Cube", t:"headless", pros:["Purpose-built headless layer with caching and pre-aggregation for speed","Broad API surface &mdash; SQL, REST, GraphQL, and increasingly AI-facing endpoints","Works over multiple warehouses at once"], cons:["Another service to deploy, scale and operate","Modelling is in its own syntax, so there is a learning curve","Smaller enterprise footprint than the incumbents"], fit:"Strong when many different applications and models must share one definition."},
+    {n:"AtScale", t:"enterprise olap", pros:["Mature enterprise semantic layer with serious aggregate management","Speaks the dialects legacy Excel and OLAP users already know","Designed for very large-scale, multi-tool enterprise estates"], cons:["Enterprise licence cost and procurement cycle","Heavier to implement than developer-first alternatives","Less idiomatic for engineering teams working in code"], fit:"Suited to large enterprises with entrenched Excel and OLAP consumption."},
+    {n:"BI-native models &mdash; Looker LookML, Power BI semantic models", t:"bi native", pros:["No additional platform; teams and skills are already in place","Tight, well-optimised integration with the reporting experience","Governance and certification features are mature"], cons:["Definitions serve that tool first; other consumers get second-class access","Encourages a second, shadow semantic layer when another tool appears","Migrating the logic later is genuinely painful"], fit:"Acceptable if you truly have one consumption tool &mdash; and expect that to stop being true."},
+    {n:"Warehouse-native semantic objects &mdash; Snowflake semantic views, Databricks metric views", t:"native", pros:["Definitions sit with the data, governed by the same access model","No extra service, no extra licence, no extra hop","Increasingly wired directly into the vendor's AI query interfaces"], cons:["Young capabilities that are still filling out","Portable only to the extent your estate is single-platform","Feature depth trails dedicated semantic products"], fit:"Watch closely; often the pragmatic default for single-platform estates from here on."}
+  ]
+},
+{
+  n:"08", id:"ontology", arc:"meaning", name:"Ontology &amp; Knowledge Graph",
+  one:"Model the things in your business and how they relate",
+  plain:"An ontology is an agreed model of the <b>things</b> your business deals in &mdash; customer, policy, claim, asset, shipment, site &mdash; the properties each has, the relationships between them, the rules that must hold true, and the actions people are permitted to take on them. A <b>knowledge graph</b> is that model populated with your real data, so it can be traversed, queried and reasoned over rather than merely aggregated.",
+  why:"Tables answer questions about rows. Most consequential business questions are about relationships: which suppliers sit behind this product, which customers are exposed to this outage, which assets this new regulation touches, which decisions this one depends on. In a table-shaped world every one of those is a fresh join, written by a fresh person, with fresh assumptions. In a graph the relationship is stored once and every question walks the same structure.",
+  analogy:"A semantic layer tells you what revenue means. An ontology tells you that this revenue belongs to a contract, held by a customer, served from a plant, in a region where a storm has just closed the port &mdash; and that a human is allowed to re-route the shipment.",
+  maturity:[
+    {l:"Implicit", d:"The model of the business exists only in application schemas and people's heads. Every integration re-invents it."},
+    {l:"Conceptual model", d:"A logical data model or entity diagram exists in a document. It is broadly correct, entirely passive, and quietly out of date."},
+    {l:"Shared entity definitions", d:"Core entities are defined once with agreed identifiers, and master data management resolves duplicates across systems."},
+    {l:"Live knowledge graph", d:"Entities and relationships are instantiated from real data in a graph that applications and analysts actually query."},
+    {l:"Operational ontology", d:"The ontology carries rules, permissions and actions; systems and agents read the model to decide what may be done, and write decisions back through it."}
+  ],
+  signals:[
+    "Questions that cross three systems take weeks and produce a bespoke extract.",
+    "The same customer exists under four identifiers and no one owns reconciliation.",
+    "You can report what happened but cannot trace what it was connected to."
+  ],
+  ai:"Retrieval over documents gives an agent plausible text. Retrieval over a graph gives it verifiable structure &mdash; this claim belongs to this policy, held by this customer, whose region is this. Grounding an agent in an ontology is the most reliable way yet found to cut confident fabrication on multi-step questions, because each hop is a fact in the graph rather than an inference from prose. It is also where the permitted <em>actions</em> live, which is what makes an agent safe to let act at all.",
+  deep:"<h4>Two graph traditions</h4><ul><li><b>RDF, OWL and SHACL</b> &mdash; W3C standards. Formal, interoperable, and capable of true inference: state that every subsidiary is part of a group and the machine derives the rest. Strong in life sciences, public sector and anywhere data must be shared between organisations. The learning curve is real.</li><li><b>Labelled property graph</b> &mdash; nodes and edges carrying properties, queried with Cypher or GQL. Far more approachable for developers and excellent for traversal and pathfinding, with weaker formal reasoning.</li></ul><p>Choose standards-based RDF when interoperability or formal logic matters; choose a property graph when the value is in traversal and time to first result.</p><h4>Entity resolution is the actual work</h4><p>A graph is only as good as its identifiers. Deciding that customer 4471 in the CRM, account 88-J in billing and 'Acme Ltd' in the contract store are one entity is the expensive, unglamorous part &mdash; and no graph product removes it. Budget for it explicitly, or the graph inherits every duplicate you already have.</p><h4>Ontology as an interface, not a diagram</h4><p>The distinction that separates a live ontology from a modelling exercise is <em>write-back</em>. If the model defines actions &mdash; approve, re-route, escalate &mdash; with permissions and validation attached, then applications and agents can act through it and every action is captured against the entity it affected. That is the operational pattern Palantir made famous, and it is reproducible on open technology with more effort.</p><h4>GraphRAG in one paragraph</h4><p>Standard retrieval finds text chunks that resemble the question. Graph-based retrieval walks relationships from an anchor entity and returns a connected subgraph. For multi-hop questions &mdash; anything of the form 'what else is affected by this?' &mdash; the second is markedly more accurate, and it comes with its own provenance.</p><h4>Start small</h4><p>Enterprise-wide ontology programmes fail reliably. Pick one decision that genuinely spans systems, model only the entities that decision needs, and prove value in weeks. Ontologies grow well by accretion and badly by committee.</p>",
+  tools:[
+    {n:"Palantir Foundry (Ontology)", t:"integrated platform", pros:["The most complete realisation of an operational ontology: entities, actions, permissions and write-back in one product","Compresses years of assembly into an opinionated, working system","Purpose-built for operational decisions, not only analysis"], cons:["Very high cost, and commercially the deepest lock-in in this space","Opinionated model that reshapes how your organisation works","Skills are vendor-specific and scarce outside the vendor's own network"], fit:"Defensible where cross-system operational decisions are the core of the business &mdash; defence, supply chain, heavy industry, complex logistics."},
+    {n:"Neo4j", t:"property graph", pros:["The most widely adopted graph database, with the largest talent pool","Cypher is genuinely learnable in a day for anyone who knows SQL","Strong tooling for visualisation, graph algorithms and vector search"], cons:["Property graphs offer limited formal reasoning compared with OWL","Very large graphs demand careful modelling and hardware","Ontology governance is something you build around it, not something it gives you"], fit:"The pragmatic default when the value is relationships and traversal."},
+    {n:"Stardog, Ontotext GraphDB, RDFox", t:"rdf / owl", pros:["Standards-based, so models are portable and shareable between organisations","True inference: derive facts that were never explicitly stated","Constraint validation with SHACL keeps the graph honest"], cons:["Steep conceptual learning curve for teams new to formal semantics","Smaller talent pool and higher consultancy dependence","Query performance needs expertise to tune at scale"], fit:"Right where regulation, interoperability or scientific rigour demand formal semantics."},
+    {n:"Amazon Neptune, Azure Cosmos DB Gremlin, TigerGraph", t:"cloud / scale", pros:["Managed service inside an existing cloud contract and security perimeter","Neptune supports both RDF and property-graph models","Scales without you operating the database"], cons:["Weaker ecosystem and tooling than the specialist vendors","Portability between clouds is limited in practice","Little help with ontology design, governance or resolution"], fit:"Sensible when a graph is one component of a larger cloud-native application."},
+    {n:"Graph views over the lakehouse", t:"lightweight", pros:["No new database: model entities and relationships as governed tables and views","Reuses the governance, lineage and security you already have","Cheapest possible way to test whether the graph earns its keep"], cons:["Multi-hop traversal in SQL is slow and awkward beyond a few hops","No inference, and constraints must be hand-written","Hits a ceiling once genuine graph algorithms are needed"], fit:"The right first experiment for almost everyone before buying a graph platform."}
+  ]
+},
+{
+  n:"09", id:"serving", arc:"use", name:"Serving &amp; Consumption",
+  one:"Deliver data to the people, apps and models that use it",
+  plain:"The last mile: getting data into the place where the decision is actually made. That might be a dashboard, an operational system, a spreadsheet, an application, a machine learning model or an agent. Different consumers need different shapes, freshness and interfaces &mdash; and the same governed definitions behind all of them.",
+  why:"Data that cannot be reached inside the tool where the decision happens does not get used, and unused data returns nothing on everything spent upstream. The last mile is not an afterthought to the architecture; it is the point at which the entire investment either pays off or quietly does not.",
+  analogy:"Manufacturing is not distribution. A perfect product in a warehouse in the wrong city has the same value to the customer as no product at all.",
+  maturity:[
+    {l:"Extracts", d:"People request data and receive files. Every recipient becomes an unmanaged copy of your estate."},
+    {l:"Dashboards", d:"A BI tool exists and reports are built centrally on request, with a growing backlog and a growing graveyard of unused reports."},
+    {l:"Governed self-service", d:"Certified datasets and metrics let business teams build their own views safely within guardrails."},
+    {l:"Multi-channel", d:"BI, APIs, feature stores and write-back into operational systems, all served from the same governed definitions."},
+    {l:"Embedded in the workflow", d:"Data and predictions appear inside the operational tools where work happens, with usage measured and unused assets retired."}
+  ],
+  signals:[
+    "Your most important report is a spreadsheet somebody emails on Mondays.",
+    "Hundreds of dashboards exist and a handful are opened more than once a month.",
+    "Insight is produced in the analytics stack but must be re-keyed by hand into the operational one."
+  ],
+  ai:"Agents are simply a new consumption channel &mdash; but one that reads far more, far faster, and needs machine-readable interfaces rather than visual ones. If your serving layer is dashboards alone, agents will bypass it and query raw tables, taking your governance out of the path.",
+  deep:"<h4>Match the channel to the decision</h4><ul><li><b>Exploration</b> &mdash; notebooks and ad hoc SQL for analysts.</li><li><b>Monitoring</b> &mdash; dashboards, but only where somebody genuinely acts on what they see.</li><li><b>Operational decisions</b> &mdash; data pushed back into the CRM, ERP or case-management tool, not pulled from a separate portal.</li><li><b>Machine consumption</b> &mdash; APIs, feature stores and semantic endpoints.</li></ul><h4>Reverse ETL</h4><p>Sending curated data back into operational systems so the salesperson sees the churn score inside the CRM rather than in a report they will not open. Consistently one of the highest-return, least glamorous investments available.</p><h4>Feature stores</h4><p>A feature store exists to solve one specific problem: the features used to train a model must be computed identically to the features used when serving it. Where that skew is not a problem, a feature store is overhead you do not need.</p><h4>Retiring assets</h4><p>Measure consumption and delete what nobody opens. Every surviving dashboard is a maintenance liability and another chance for someone to quote a number nobody stands behind.</p>",
+  tools:[
+    {n:"Power BI", t:"bi", pros:["Ubiquitous, inexpensive per seat, and already in most Microsoft enterprises","Semantic model and certification features are genuinely capable","Familiar to a very large pool of business users"], cons:["Governance degrades quickly without discipline &mdash; workspace and dataset sprawl","Capacity management is a recurring operational headache","Strongly favours the Microsoft ecosystem"], fit:"Effectively the default wherever Microsoft 365 is the corporate standard."},
+    {n:"Tableau", t:"bi", pros:["Best-in-class visual exploration for analysts who think visually","Strong community and a deep visualisation vocabulary","Handles complex, exploratory analysis gracefully"], cons:["Higher per-user cost than the volume players","Weaker central semantic modelling than its main rivals","Governance again depends on process rather than product"], fit:"Where analytical depth and visual quality matter more than seat count."},
+    {n:"Looker", t:"bi", pros:["LookML enforces a single modelled definition before anyone can build","Excellent embedding and API story for data-driven applications","Governance is structural rather than aspirational"], cons:["Modelling requires engineering skill, slowing initial rollout","Cost is significant at scale","Closely tied to Google Cloud commercially"], fit:"Good when consistency of definition matters more than freedom of exploration."},
+    {n:"Reverse ETL &mdash; Hightouch, Census", t:"activation", pros:["Puts curated data where the work happens, without custom integration code","Reuses warehouse definitions instead of re-implementing them in each app","Fast to demonstrate business value"], cons:["Another vendor in the operational path with write access to core systems","Sync volume pricing grows with success","Write-back errors reach customers, not just reports"], fit:"High return once curated customer data exists and sales or service teams need it."},
+    {n:"Feature stores &mdash; Feast, Tecton, platform-native", t:"ml serving", pros:["Removes training and serving skew, the classic silent ML failure","Features become reusable assets across models and teams","Handles point-in-time correctness, which is easy to get wrong by hand"], cons:["Real operational complexity to run and monitor","Unnecessary for batch-scored models with simple features","Another abstraction for data scientists to learn"], fit:"Warranted once several models share features or real-time inference is in play."}
+  ]
+},
+{
+  n:"10", id:"agents", arc:"use", name:"AI &amp; Agent Readiness",
+  one:"Make data findable, trustworthy and safe for agents to act on",
+  plain:"Everything above prepares data for people and applications. Agents are a different kind of consumer: they act on their own initiative, in large numbers, at speed, and they cannot turn to a colleague and ask whether a number looks odd. This stage covers the extra layer that makes autonomous use safe &mdash; retrieval, grounding, tool interfaces, permission propagation, limits on what an agent may do, memory, and evaluation.",
+  why:"A human analyst brings context the data does not contain. They know the Slovakia figures were wrong in March, that the sales table excludes intercompany trade, that this customer is mid-acquisition. An agent brings none of it. So every piece of context a human keeps in their head must be written down somewhere the machine can read &mdash; in metadata, in the semantic layer, in the ontology &mdash; or the agent will be confidently wrong, and it will be wrong a thousand times before anybody notices.",
+  analogy:"Onboarding an extremely fast, extremely literal graduate who never asks a clarifying question, never remembers being corrected, and works through the night &mdash; unless you write it all down.",
+  maturity:[
+    {l:"Experiments", d:"Pilots run against copies of data with broad service-account access and no evaluation beyond people saying it looked impressive."},
+    {l:"Grounded retrieval", d:"Documents and tables are indexed for retrieval; answers cite sources; scope is narrow and supervised."},
+    {l:"Governed access", d:"Agents reach data through defined interfaces that enforce the requesting user's permissions, and every call is logged."},
+    {l:"Semantic &amp; structural grounding", d:"Agents query the semantic layer for metrics and the ontology for relationships, rather than authoring SQL against raw tables."},
+    {l:"Governed agent estate", d:"Actions are permissioned and reversible, evaluation runs continuously against a maintained test set, drift and cost are monitored, and every agent decision is auditable."}
+  ],
+  signals:[
+    "The pilot agent runs as an admin service account because nothing else worked.",
+    "Nobody can reconstruct why the agent answered as it did last Tuesday.",
+    "Quality is assessed by demo rather than by a maintained evaluation set."
+  ],
+  ai:"This stage is the AI stage &mdash; and the uncomfortable truth is that most of the work is not here. An agent programme resting on stages 04 through 08 will succeed; one attempting to substitute clever prompting for metadata, semantics and governance will produce impressive demonstrations and unreliable systems.",
+  deep:"<h4>Four ways an agent can get data, and when each is right</h4><ul><li><b>Vector retrieval</b> &mdash; similarity search over text. Right for documents, policies and notes. Wrong for numbers: it retrieves passages that resemble the question, with no arithmetic guarantee.</li><li><b>Structured query</b> &mdash; the agent calls a semantic layer or a parameterised query. Right for anything numeric, because the calculation is defined rather than generated.</li><li><b>Graph traversal</b> &mdash; walking an ontology. Right for multi-hop relationship questions, and it returns its own provenance.</li><li><b>Hybrid</b> &mdash; graph or filters to narrow, vectors to rank, structured query to compute. What production systems converge on.</li></ul><h4>Identity, and the confused deputy</h4><p>If the agent holds broader permissions than its user, it becomes a bypass around every access control you built. The correct pattern is on-behalf-of: the user's identity travels through the agent to the data layer, and the data layer enforces. Anything else is an audit finding waiting to be written.</p><h4>Tool interfaces</h4><p>Agents act through tools &mdash; defined functions with typed inputs, permissions and validation. The Model Context Protocol has become the common way to expose these consistently. Treat each tool as a governed product: an owner, a contract, a test suite and an audit trail, exactly as with a data product.</p><h4>Action governance</h4><p>Reading is comparatively safe; acting is not. Classify actions by blast radius and reversibility. Reversible, low-impact actions can run autonomously; irreversible or customer-visible ones need a human in the loop, a rate limit and a kill switch. Decide this before the first agent ships, because retro-fitting restraint is much harder than granting freedom later.</p><h4>Evaluation is the missing discipline</h4><p>Agent quality cannot be judged by watching demos. You need a maintained set of representative questions with known-good answers, run automatically on every change, tracking accuracy, refusal behaviour, latency and cost. Organisations that skip this discover regressions through their customers.</p><h4>Memory</h4><p>Decide deliberately what an agent remembers: nothing between sessions, the current conversation only, or durable learned facts about a user or account. Durable memory is powerful and is also a data store &mdash; with retention, correction, access and privacy obligations exactly like any other.</p>",
+  tools:[
+    {n:"Vector stores &mdash; pgvector, Pinecone, Weaviate, Milvus", t:"retrieval", pros:["Makes unstructured content searchable by meaning rather than keyword","pgvector adds vectors to a database you already run and back up","Managed options remove operational burden at small scale"], cons:["Another copy of data to secure, permission and keep in step with the source","Chunking and embedding strategy drives quality more than the product choice","Poor fit for numeric questions, which demand structured query instead"], fit:"Start with vectors inside your existing database; specialise only when scale demands it."},
+    {n:"Model Context Protocol servers", t:"interface", pros:["One consistent way to expose data and tools to any agent framework","Interfaces are declared, typed and permissionable rather than improvised","Rapidly becoming the common denominator across the industry"], cons:["Young standard; operational patterns are still settling","An MCP server is a new attack surface and needs treating as production software","Easy to expose too much capability in the name of convenience"], fit:"The sensible default for exposing enterprise data to agents today."},
+    {n:"Platform agent stacks &mdash; Databricks, Amazon Bedrock, Google Vertex, Azure AI Foundry", t:"hyperscaler", pros:["Inherits the platform's identity, networking, logging and governance","Data need not leave the perimeter it is already governed in","Model choice, evaluation and monitoring arrive assembled"], cons:["Capability differs sharply between vendors and changes month to month","Deepens platform lock-in at the layer moving fastest","Abstractions can obscure what the agent is actually permitted to do"], fit:"Usually right: build agents where the governed data already lives."},
+    {n:"Evaluation and observability &mdash; MLflow, LangSmith, Braintrust", t:"assurance", pros:["Turns 'it seemed good' into a measured, repeatable score","Traces every step, retrieval and tool call for genuine debugging","Catches regressions when a prompt, model or index changes"], cons:["Building and maintaining the evaluation set is real, ongoing work","Traces contain live business data and must be governed accordingly","Another tool in a fast-moving and unconsolidated market"], fit:"Non-negotiable before any agent touches a customer or a financial number."},
+    {n:"Guardrails and policy enforcement", t:"control", pros:["Blocks prompt injection, data exfiltration and out-of-scope actions at the boundary","Enforces limits that neither the model nor the prompt can be trusted to respect","Produces the evidence trail a risk function will ask for"], cons:["Over-tight rules degrade usefulness and drive users to shadow tools","Adds latency and cost per call","Not a substitute for correct permissions underneath"], fit:"Required wherever agents face customers, money or regulated processes."}
+  ]
+},
+{
+  n:"11", id:"operating", arc:"use", name:"Operating Model &amp; Economics",
+  one:"Who owns this, how it is funded, what it costs",
+  plain:"The people, roles, funding and habits that keep everything above alive. Who owns a dataset, who runs the platform, who decides priorities, how work is paid for, how cost is controlled, and how the organisation builds the skills to keep going without heroics.",
+  why:"Architecture decays into whatever the organisation chart permits. If one central team owns every pipeline, it becomes a queue and the business routes around it. If every domain owns everything, you get twelve incompatible platforms and no leverage. The arrangement that survives is a split: a central platform team owns the paved road, and domain teams own their data products and drive on it.",
+  analogy:"Roads and drivers. The highways agency does not drive the trucks &mdash; and it also does not let each haulier lay their own tarmac.",
+  maturity:[
+    {l:"Heroic", d:"A few individuals hold the estate together. Their leave is a business continuity risk and everyone knows it."},
+    {l:"Central team", d:"A dedicated data team exists and delivers through a request queue that is always longer than last month."},
+    {l:"Platform plus domains", d:"A platform team provides shared capability; domain analysts and engineers build on it with support and standards."},
+    {l:"Federated with standards", d:"Clear ownership per data product, a shared paved road, active communities of practice, and cost visible per team."},
+    {l:"Product-operated", d:"Data products are funded, measured and retired on business outcomes; platform capability is treated as internal product with its own roadmap and users."}
+  ],
+  signals:[
+    "Delivery slows every quarter while headcount rises.",
+    "Cloud data spend grows faster than data usage and nobody owns the variance.",
+    "Every new use case starts by rebuilding plumbing that already exists somewhere."
+  ],
+  ai:"Agents change the demand curve more than the supply curve. They multiply the number of questions asked of your data, and therefore of your platform, your governance and your bill. Budget for consumption growth and cost attribution before agents scale, not afterwards.",
+  deep:"<h4>The roles that actually matter</h4><ul><li><b>Platform engineer</b> &mdash; builds and runs the paved road others drive on.</li><li><b>Analytics engineer</b> &mdash; owns transformation and modelling; the highest-leverage hire in most organisations.</li><li><b>Data product owner</b> &mdash; sits in the business, accountable for a product's value and quality. Most commonly the missing role.</li><li><b>Data steward</b> &mdash; owns definitions and classification in a domain, part-time and business-based.</li><li><b>Architect</b> &mdash; keeps the paved road coherent as it grows.</li></ul><h4>Funding</h4><p>Fund the platform centrally as infrastructure with its own roadmap. Fund data products from the domains that benefit. Blending the two is the most common reason programmes stall in year two: central money is exhausted building capability nobody has committed to consuming.</p><h4>Cost control</h4><p>Consumption pricing makes every architectural decision a financial one. The minimum viable discipline: tag every workload to a team, publish spend weekly, set alerts rather than discovering overruns in the monthly invoice, and make one named person accountable for the largest line. Storage is rarely the problem; idle compute and repeated full scans usually are.</p><h4>Change management</h4><p>The technical work is the smaller half. A governed metric only holds if leaders stop accepting numbers from unofficial sources. That is a behavioural change, enforced in meetings, not a feature you can buy.</p>",
+  tools:[
+    {n:"Centralised delivery team", t:"pattern", pros:["Consistent standards, no duplication, easiest to govern","Efficient at small and mid scale","Skills concentrated where they can be developed and retained"], cons:["Becomes a bottleneck as demand grows, then a target for blame","Distant from domain knowledge, so requirements arrive second-hand","The business routes around the queue with shadow tooling"], fit:"Right below roughly fifty data staff, or wherever consistency outweighs speed."},
+    {n:"Hub and spoke", t:"pattern", pros:["Central platform and standards with embedded analysts close to the business","Practical balance for most large enterprises","Career paths and communities of practice remain viable"], cons:["Dual reporting lines create friction over priorities","Standards drift without active stewardship","Requires deliberate coordination effort that is rarely resourced"], fit:"The pragmatic default for most large organisations."},
+    {n:"Data mesh / federated ownership", t:"pattern", pros:["Ownership sits with the people who understand the data","Scales past any central team's capacity","Forces genuine product and contract discipline"], cons:["Demands engineering capability in every domain that most enterprises lack","Fragments badly without a strong central platform and firm standards","Frequently adopted as vocabulary rather than as an operating change"], fit:"For large, genuinely federated organisations with real engineering depth in the domains."},
+    {n:"Cost observability &mdash; native system tables, tagging, FinOps tooling", t:"discipline", pros:["Makes consumption spend attributable, comparable and arguable","Surfaces the small number of workloads causing most of the bill","Often pays for itself within a quarter"], cons:["Tagging discipline must be enforced from day one or the data is useless","Attribution across shared platforms is genuinely difficult","Cost dashboards without an accountable owner change nothing"], fit:"Introduce before consumption scales, not after the first alarming invoice."}
+  ]
+}
+];
+
+const PRINCIPLES = [
+  {t:"Value appears at the point of decision", p:"Data sitting in storage returns nothing. It earns only when it changes what somebody &mdash; or something &mdash; does. Every stage in this map exists to get data to that moment intact."},
+  {t:"Meaning has to be written down", p:"A number is useless without agreement on what it counts. Humans patch that gap with hallway conversations; machines cannot. Semantics is now infrastructure, not documentation."},
+  {t:"Trust is a track record, not a feeling", p:"People use data they have not been burned by. That is earned through tests, monitoring and honest incident handling &mdash; and lost far faster than it is built."},
+  {t:"Copies are liabilities", p:"Every duplicate must be secured, governed, kept fresh and paid for. The whole industry has spent a decade learning to keep one governed copy and point many engines at it."},
+  {t:"Governance is how you say yes quickly", p:"Written rules enforced by the platform let you grant access in minutes and prove afterwards that it was correct. Unwritten rules enforced by anxious people take weeks and prove nothing."},
+  {t:"Agents remove the human error check", p:"Every architecture until now assumed a person would notice something odd before acting. That assumption is gone, and the controls have to move upstream to compensate."}
+];
+
+const STACKS = [
+  {n:"Databricks", k:"Lakehouse", sc:[1,2,3,3,3,2,3,2,1,2,3,2],
+   s:"One governed copy serving analytics, engineering and AI. Unity Catalog is the strongest unified governance story across data and models; unstructured data and ML are first-class rather than bolted on.",
+   w:"Requires real engineering skill and active cost discipline. Business self-service is weaker than a BI-first platform, and the ontology layer is something you build rather than buy.",
+   c:"Consumption; costs cluster in compute and reward disciplined cluster policy.",
+   l:"Medium &mdash; data stays in open Delta/Iceberg formats, but Unity Catalog and the workflow layer are sticky."},
+  {n:"Snowflake", k:"Cloud warehouse", sc:[1,2,3,3,3,2,3,2,1,2,2,2],
+   s:"Outstanding operational simplicity and predictable SQL performance. Mature governance, sharing and marketplace. The easiest platform on which to make a large analyst population productive.",
+   w:"Credit pricing punishes undisciplined usage. Historically weaker for unstructured data and deep ML, though the gap is closing; the operational surface remains proprietary.",
+   c:"Credits per second of compute; cheap to start, needs guardrails at scale.",
+   l:"Medium &mdash; open formats supported, but administration and features are proprietary."},
+  {n:"Microsoft Fabric / Azure", k:"Hyperscaler suite", sc:[1,3,2,2,3,2,3,3,1,3,2,2],
+   s:"Unmatched integration with the Microsoft estate most enterprises already run. Power BI, Purview and Entra arrive together, and the capacity model is legible to finance.",
+   w:"A young platform whose components mature unevenly and change quickly. Capacity throttling under mixed workloads is a real operational risk.",
+   c:"Reserved capacity units; predictable, and wasteful if over-provisioned.",
+   l:"High &mdash; the analytics estate becomes tied to one vendor's roadmap."},
+  {n:"AWS native", k:"Hyperscaler suite", sc:[1,3,3,2,2,2,3,1,2,2,3,1],
+   s:"The broadest, most composable set of building blocks, with the deepest security and networking controls. S3 plus Iceberg is the most portable foundation available, and Bedrock is a strong agent platform.",
+   w:"You are the systems integrator. Little is opinionated, so coherence, semantics and the analyst experience are yours to build and keep.",
+   c:"Pay per service; cheapest at the bottom, and the assembly cost is human.",
+   l:"Low to medium at the storage layer, higher as you adopt more managed services."},
+  {n:"Google Cloud", k:"Hyperscaler suite", sc:[1,2,3,2,2,2,2,2,1,3,3,1],
+   s:"BigQuery remains exceptional for serverless analytics at scale, with very little to administer. Strong native AI lineage and a clean path from data to Vertex.",
+   w:"Smaller enterprise footprint in many industries, and a thinner governance and stewardship ecosystem than the Microsoft or independent alternatives.",
+   c:"Per-query or slot-based; superb for spiky workloads, needs care for constant heavy scanning.",
+   l:"Medium &mdash; BigQuery's strengths are hard to reproduce elsewhere."},
+  {n:"Palantir Foundry", k:"Integrated ontology platform", sc:[3,2,2,3,3,2,3,3,3,3,3,2],
+   s:"The most complete operational ontology on the market: entities, relationships, permissions, actions and write-back in one system. Compresses years of assembly and is built for operational decisions, not just analysis.",
+   w:"The highest cost and deepest lock-in in this comparison. It is opinionated about how your organisation works, and the skills are largely vendor-specific.",
+   c:"Enterprise licence plus substantial delivery services.",
+   l:"High &mdash; the ontology and applications do not travel."},
+  {n:"Composable open source", k:"Assembled stack", sc:[2,3,3,3,3,3,2,3,3,3,3,1],
+   s:"Iceberg or Delta on object storage, Airbyte or Debezium, dbt or Spark, DataHub, Soda, Cube, Neo4j. Best-in-class at every layer, no per-seat licences, and complete portability.",
+   w:"You own integration, upgrades, reliability and support for every component. Total cost of ownership is chronically underestimated, and it demands a strong platform team.",
+   c:"Infrastructure plus salaries; the trade is licence cost for headcount.",
+   l:"Lowest available &mdash; and the reason many enterprises keep formats open even when compute is commercial."}
+];
+
+const ARCHETYPES = [
+  {id:"reg", n:"Regulated global enterprise", d:"Bank, insurer, pharma, utility",
+   pick:"Databricks or Snowflake, plus an independent governance layer",
+   why:"Your binding constraints are provable control, auditability and a genuinely mixed estate that includes systems nobody is allowed to retire. A single lakehouse or warehouse gives you one governed copy; an independent catalog and policy layer spans what the platform cannot reach, and satisfies a regulator that platform-native tooling alone often will not.",
+   add:["Collibra or Atlan for stewardship workflow and glossary across platforms","Immuta or Ranger for one policy enforced consistently over several engines","A semantic layer early &mdash; regulatory reporting is exactly where definitions must be provable","Column-level lineage as a hard requirement, not a nice-to-have"],
+   watch:"Do not let the governance tooling become the programme. Ship two or three genuinely governed data products before attempting estate-wide coverage."},
+  {id:"ms", n:"Microsoft-centric mid-market", d:"Azure, Power BI, Microsoft 365 already standard",
+   pick:"Microsoft Fabric, with Purview and Entra",
+   why:"When Power BI is already the reporting standard and identity already lives in Entra, the integration advantage outweighs the platform's immaturity for most mid-market workloads. One commercial relationship, one identity model, one support path &mdash; and your existing analysts remain productive from day one.",
+   add:["dbt for transformation discipline, even inside Fabric &mdash; version control and testing are worth more than tool consolidation","A defined semantic model with certification, or Power BI sprawl will undo the benefit","An explicit capacity management practice from the start"],
+   watch:"Fabric changes quickly. Keep data in OneLake in open format, and avoid designs that depend on a preview feature staying as it is."},
+  {id:"aws", n:"AWS-native digital business", d:"Product-led, engineering-strong, cloud-first",
+   pick:"S3 with Iceberg as the foundation, plus Databricks or a composable stack above it",
+   why:"You have the engineering capability to assemble, and the volumes and cost sensitivity that make an open storage layer worth the assembly. Keeping the foundation open preserves your ability to change compute vendors, which over a five-year horizon is worth more than any one platform's convenience.",
+   add:["dbt or Spark for transformation, with CI on every change","A headless semantic layer such as Cube &mdash; product surfaces and agents both consume it","Bedrock for agents, so identity and networking stay inside the perimeter","Real cost tagging from day one; composable stacks hide spend across many services"],
+   watch:"Composability becomes fragmentation without an owner for coherence. Name a platform team and give it a roadmap, not a ticket queue."},
+  {id:"ops", n:"Operationally complex enterprise", d:"Defence, industrial, supply chain, logistics, energy",
+   pick:"Ontology-first &mdash; Palantir Foundry, or Neo4j and a lakehouse if you would rather build",
+   why:"Your hard questions are about relationships and actions, not aggregates: what is affected, what depends on what, what may be done about it. That is the one archetype where an ontology is the centre of the architecture rather than a later refinement, and where an integrated platform's cost is defensible against the assembly it replaces.",
+   add:["Entity resolution capability &mdash; the graph is only as good as its identifiers","Write-back into operational systems; analysis alone will not repay the investment","A conventional lakehouse underneath for volume, history and machine learning"],
+   watch:"Foundry's total cost and lock-in are real. Prove the operational decision loop on one domain before committing the enterprise."},
+  {id:"lean", n:"Lean scale-up", d:"Small team, fast growth, limited data headcount",
+   pick:"A managed warehouse &mdash; BigQuery or Snowflake &mdash; with Fivetran and dbt",
+   why:"Your scarcest resource is engineering attention, so buy every layer that is not differentiating. This combination is operable by two or three people, hires easily, and will carry you a long way further than most teams expect before anything needs replacing.",
+   add:["dbt tests from the first model &mdash; retro-fitting quality is far more expensive","Metrics defined once, even if only in dbt, before the second BI tool appears","pgvector or the warehouse's own vector support before buying a vector database"],
+   watch:"Consumption pricing scales with success. Set budget alerts in month one, not after the first surprising invoice."}
+];
+
+const GLOSSARY = [
+  {t:"ACID transactions", d:"A guarantee that a write either fully happens or does not happen at all, and that readers never see a half-finished state. What open table formats brought to cheap object storage."},
+  {t:"Agent", d:"An AI system that plans and takes actions towards a goal using tools, rather than only answering a question. The difference that matters for data teams is that it acts without a person reviewing each step."},
+  {t:"Change data capture (CDC)", d:"Reading a database's own transaction log to stream every insert, update and delete as it happens &mdash; the most faithful and least intrusive way to keep a copy current."},
+  {t:"Data contract", d:"A machine-checkable agreement between the producer and consumers of a dataset covering schema, freshness, quality and change process. Its point is that it breaks the producer's build rather than the consumer's report."},
+  {t:"Data mesh", d:"An operating model in which business domains own their data as products, supported by a central self-service platform. An organisational pattern, not a technology."},
+  {t:"Data product", d:"A curated dataset treated like a product: named owner, described consumer, documented purpose, stated freshness and quality, and a route to complain."},
+  {t:"Delta Lake / Apache Iceberg", d:"Open table formats that add transactions, time travel and schema enforcement to files in object storage &mdash; the technology that makes a lakehouse trustworthy."},
+  {t:"Dimensional modelling", d:"Organising data into facts (events and measures) and dimensions (the things you slice by). Still the most widely understood analytics modelling style."},
+  {t:"Entity resolution", d:"Deciding that records in different systems refer to the same real-world thing. The expensive, unavoidable prerequisite for any knowledge graph or customer 360."},
+  {t:"Feature store", d:"A system that guarantees the inputs used to train a model are computed identically when the model is served, preventing the silent failure known as training-serving skew."},
+  {t:"GraphRAG", d:"Retrieval that walks relationships in a knowledge graph rather than only matching similar text. Markedly more accurate for multi-hop questions, and it carries its own provenance."},
+  {t:"Grounding", d:"Constraining a model's answer to retrieved, verifiable data rather than what it inferred from training. The main defence against confident fabrication."},
+  {t:"Idempotency", d:"The property that running a job twice produces the same result as running it once. The single most valuable trait of a data pipeline, because it turns incidents into re-runs."},
+  {t:"Knowledge graph", d:"An ontology populated with real data, stored as entities and relationships so it can be traversed, queried and reasoned over."},
+  {t:"Lakehouse", d:"Cheap open storage with a table format on top that provides warehouse-grade guarantees. The architecture most large enterprises are converging on."},
+  {t:"Lineage", d:"The map of what data flows into what, ideally at column level. Used to trace a number back to its source and to see what breaks before you change something."},
+  {t:"Medallion architecture", d:"Bronze, silver and gold layers: raw as it arrived, cleaned and conformed, then shaped for consumption. Keeping all three is what makes disputes resolvable."},
+  {t:"Metadata", d:"Data about data &mdash; what it contains, who owns it, when it refreshed, what depends on it, whether it is sensitive. Increasingly the thing that makes AI accurate."},
+  {t:"Model Context Protocol (MCP)", d:"An emerging open standard for exposing data and tools to AI agents through typed, permissioned interfaces instead of bespoke integrations."},
+  {t:"Observability", d:"Automatic detection of anomalies in freshness, volume, schema and distribution, so problems are found in the pipeline rather than in a meeting."},
+  {t:"Ontology", d:"An agreed model of the things a business deals in, their properties, relationships, rules and the actions permitted on them. The structural counterpart to a semantic layer's measures."},
+  {t:"Reverse ETL", d:"Pushing curated data from the warehouse back into operational systems, so insight appears in the tool where work actually happens."},
+  {t:"Semantic layer", d:"One governed place where business metrics are defined and served to every consumer, so revenue means the same thing in every dashboard, notebook and AI answer."},
+  {t:"Schema drift", d:"Sources changing shape without warning. Mature pipelines detect it, quarantine affected rows and alert an owner rather than crashing or silently dropping data."},
+  {t:"Time travel", d:"Querying a table as it existed at an earlier moment. Invaluable for audit, debugging and reproducing a number somebody disputes."},
+  {t:"Unity Catalog / Purview / Horizon", d:"Platform-native governance layers holding permissions, classification and lineage for a single vendor's estate."},
+  {t:"Vector search", d:"Finding text by meaning rather than keyword, using numeric embeddings. Excellent for documents; a poor substitute for structured query when the answer is a number."}
+];
+
+/* =================== helpers =================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const stageById = (id) => STAGES.find(s => s.id === id);
+const LEVELS = ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5"];
+const TARGET = 4;
+
+/* =================== rail =================== */
+function buildRail(){
+  const rail = $("#rail");
+  let h = '<div class="rail-head"><span class="eyebrow">The twelve stages</span></div>';
+  ARCS.forEach(arc => {
+    const items = STAGES.filter(s => s.arc === arc.k);
+    h += '<div class="arc"><span class="eyebrow">' + arc.label + '</span></div><ul class="stages">';
+    items.forEach(s => {
+      h += '<li><button class="stage-link" data-stage="' + s.id + '">' +
+           '<span class="num">' + s.n + '</span><span class="nm">' + s.name + '</span></button></li>';
+    });
+    h += '</ul>';
+  });
+  h += '<div class="rail-util">' +
+       '<button data-view="map"><span class="k">M</span>The whole map</button>' +
+       '<button data-view="stacks"><span class="k">S</span>Tech stacks compared</button>' +
+       '<button data-view="maturity"><span class="k">C</span>Maturity check</button>' +
+       '<button data-view="glossary"><span class="k">G</span>Glossary</button>' +
+       '</div>';
+  rail.innerHTML = h;
+  $$(".stage-link", rail).forEach(b => b.addEventListener("click", () => go("stage/" + b.dataset.stage)));
+  $$(".rail-util button", rail).forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+}
+
+function buildTopnav(){
+  const nav = $("#topnav");
+  const items = [["map","Map"],["stacks","Stacks"],["maturity","Maturity check"],["glossary","Glossary"]];
+  nav.innerHTML = items.map(i => '<button data-view="' + i[0] + '">' + i[1] + '</button>').join("");
+  $$("button", nav).forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+}
+
+/* =================== map =================== */
+function renderMap(){
+  const v = $("#view-map");
+  let h = '<div class="wrap">';
+  h += '<div class="hero">' +
+    '<span class="eyebrow">A first-principles map of data engineering &amp; management</span>' +
+    '<h1>Every enterprise has data. Very few have <em>meaning</em>.</h1>' +
+    '<p class="lede">Twelve stages take raw operational exhaust and turn it into something a person &mdash; or an agent &mdash; can act on with confidence. This is what each stage is, what good looks like, what it costs to skip, and which tools do the job.</p>' +
+    '</div>';
+
+  h += '<div class="section"><span class="eyebrow">The map</span>' +
+       '<h2>Four arcs, twelve stages</h2>' +
+       '<p class="prose" style="margin-bottom:20px">The order is roughly the order data travels, and roughly the order to build in. It is not a project plan &mdash; most organisations run several stages at once, and every stage keeps needing work forever. Click any stage to open it.</p>' +
+       '<div class="arc-row">';
+  ARCS.forEach((arc, i) => {
+    h += '<div class="arc-col"><span class="eyebrow"><span class="idx">' + String(i+1).padStart(2,"0") + '</span>' + arc.label + '</span>';
+    STAGES.filter(s => s.arc === arc.k).forEach(s => {
+      h += '<button class="mapcard" data-stage="' + s.id + '">' +
+           '<span class="n">' + s.n + '</span>' +
+           '<span class="t">' + s.name + '</span>' +
+           '<span class="d">' + s.one + '</span></button>';
+    });
+    h += '</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="section"><span class="eyebrow">Why it is shaped this way</span>' +
+       '<h2>Six things that are true regardless of your tools</h2>' +
+       '<div class="principles" style="margin-top:16px">';
+  PRINCIPLES.forEach((p,i) => {
+    h += '<div class="principle"><span class="num">' + String(i+1).padStart(2,"0") + '</span>' +
+         '<h3>' + p.t + '</h3><p>' + p.p + '</p></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="section"><span class="eyebrow">If you read nothing else</span>' +
+       '<h2>Where AI actually breaks</h2>' +
+       '<div class="grid2" style="margin-top:6px">' +
+       '<div class="note"><span class="eyebrow">The common mistake</span><p>Treating AI readiness as a stage you add at the end &mdash; a vector database, a chatbot, a pilot. The pilot demonstrates well and the production system is unreliable, because the model was asked to infer meaning that was never written down anywhere.</p></div>' +
+       '<div class="analogy"><span class="eyebrow">What actually works</span><p>Agents inherit your data foundation. Investment in metadata, semantics, ontology and governance &mdash; stages 04 to 08 &mdash; buys more agent accuracy than any amount of prompt engineering, because it turns tacit context into something a machine can read.</p></div>' +
+       '</div>' +
+       '<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">' +
+       '<button class="mapcard" style="max-width:270px" data-stage="semantic"><span class="n">07</span><span class="t">Semantic Layer</span><span class="d">The highest-leverage stage for AI</span></button>' +
+       '<button class="mapcard" style="max-width:270px" data-stage="ontology"><span class="n">08</span><span class="t">Ontology &amp; Knowledge Graph</span><span class="d">Where relationships and actions live</span></button>' +
+       '<button class="mapcard" style="max-width:270px" data-stage="agents"><span class="n">10</span><span class="t">AI &amp; Agent Readiness</span><span class="d">What autonomy demands of the estate</span></button>' +
+       '</div></div>';
+
+  h += '<div class="section"><span class="eyebrow">Next</span><h2>Three ways to use this</h2>' +
+       '<div class="grid3" style="margin-top:6px">' +
+       '<button class="mapcard" data-view="maturity"><span class="n">01</span><span class="t">Score yourself</span><span class="d">Rate all twelve stages and get a profile with your three biggest gaps and the next concrete step for each.</span></button>' +
+       '<button class="mapcard" data-view="stacks"><span class="n">02</span><span class="t">Compare the stacks</span><span class="d">Databricks, Snowflake, Fabric, AWS, Google, Palantir and open source scored stage by stage, with a recommendation per enterprise type.</span></button>' +
+       '<button class="mapcard" data-view="glossary"><span class="n">03</span><span class="t">Decode the vocabulary</span><span class="d">Plain-English definitions for the terms that get used loosely in vendor conversations.</span></button>' +
+       '</div></div>';
+
+  h += '</div>';
+  v.innerHTML = h;
+  wireCards(v);
+}
+
+function wireCards(root){
+  $$("[data-stage]", root).forEach(b => { if(!b.dataset.wired){ b.dataset.wired = 1; b.addEventListener("click", () => go("stage/" + b.dataset.stage)); }});
+  $$("main [data-view]", root).forEach(b => { if(!b.dataset.wired){ b.dataset.wired = 1; b.addEventListener("click", () => go(b.dataset.view)); }});
+}
+
+/* =================== stage =================== */
+function renderStage(id){
+  const s = stageById(id) || STAGES[0];
+  const v = $("#view-stage");
+  const arc = ARCS.find(a => a.k === s.arc);
+  const idx = STAGES.indexOf(s);
+
+  let h = '<div class="wrap"><div class="page-head">' +
+    '<div class="stage-badge"><span class="big">STAGE ' + s.n + '</span><span class="eyebrow">' + arc.label + '</span></div>' +
+    '<h1>' + s.name + '</h1>' +
+    '<p class="lede">' + s.one + '.</p></div>';
+
+  h += '<div class="section"><span class="eyebrow">What it is</span><div class="stack">' +
+       '<p class="prose">' + s.plain + '</p>' +
+       '<div class="note"><span class="eyebrow">Why this stage has to exist</span><p>' + s.why + '</p></div>' +
+       '<div class="analogy"><span class="eyebrow">Put another way</span><p>' + s.analogy + '</p></div>' +
+       '</div></div>';
+
+  h += '<div class="section"><span class="eyebrow">What good looks like</span>' +
+       '<h2>The maturity ladder</h2>' +
+       '<p class="prose" style="margin-bottom:18px">Five levels, from the state most organisations start in to the state very few reach. Select a level to see what it means in practice.</p>' +
+       '<div class="ladder" role="tablist">';
+  s.maturity.forEach((m,i) => {
+    h += '<button class="rung" role="tab" data-lv="' + i + '" aria-selected="' + (i===2) + '" style="--bar:var(--s' + (i+1) + ')">' +
+         '<span class="lv">L' + (i+1) + '</span><span class="lb">' + m.l + '</span></button>';
+  });
+  h += '</div><div class="rung-body" id="rungBody"></div></div>';
+
+  h += '<div class="section"><span class="eyebrow">Diagnostic</span>' +
+       '<h2>You are behind here if&hellip;</h2>' +
+       '<ul class="ticks warn" style="margin-top:12px">' + s.signals.map(x => '<li>' + x + '</li>').join("") + '</ul></div>';
+
+  h += '<div class="section"><span class="eyebrow">The AI angle</span>' +
+       '<h2>What this stage means for AI and agents</h2>' +
+       '<p class="prose" style="margin-top:10px">' + s.ai + '</p></div>';
+
+  h += '<div class="section"><span class="eyebrow">Going deeper</span>' +
+       '<details class="deep"><summary><span class="plus">+</span>The technical layer &mdash; ' + s.name.replace(/&amp;/g,"and") +
+       '<span class="hint">for practitioners</span></summary><div class="deep-body">' + s.deep + '</div></details></div>';
+
+  h += '<div class="section"><span class="eyebrow">Tooling</span>' +
+       '<h2>What is available, and the trade-offs</h2>' +
+       '<p class="prose" style="margin-bottom:16px">Categories rather than league tables &mdash; the shape of each trade-off outlasts any particular release. Open one to see where it helps and where it hurts.</p>' +
+       '<div class="stack">';
+  s.tools.forEach((t,i) => {
+    h += '<div class="tool" data-open="false"><button class="tool-head" data-tool="' + i + '">' +
+         '<span class="tn">' + t.n + '</span><span class="tt">' + t.t + '</span><span class="chev">&#9654;</span></button>' +
+         '<div class="tool-body"><div class="pc">' +
+         '<div class="p"><h4>Where it helps</h4><ul>' + t.pros.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' +
+         '<div class="c"><h4>Where it hurts</h4><ul>' + t.cons.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' +
+         '</div><div class="fit"><b>Our read</b>' + t.fit + '</div></div></div>';
+  });
+  h += '</div></div>';
+
+  const terms = GLOSSARY.filter(g => {
+    const hay = (s.plain + s.why + s.ai + s.deep + s.one).toLowerCase();
+    return hay.includes(g.t.toLowerCase().split(" (")[0].split(" / ")[0]);
+  }).slice(0,8);
+  if(terms.length){
+    h += '<div class="section"><span class="eyebrow">Terms used here</span><div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px">' +
+         terms.map(g => '<button class="gt" data-term="' + g.t + '">' + g.t + '</button>').join("") + '</div></div>';
+  }
+
+  const prev = STAGES[idx-1], next = STAGES[idx+1];
+  h += '<div class="section" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">';
+  h += prev ? '<button class="mapcard" style="max-width:300px" data-stage="' + prev.id + '"><span class="n">&larr; ' + prev.n + '</span><span class="t">' + prev.name + '</span></button>' : '<span></span>';
+  h += next ? '<button class="mapcard" style="max-width:300px;text-align:right" data-stage="' + next.id + '"><span class="n">' + next.n + ' &rarr;</span><span class="t">' + next.name + '</span></button>' : '<span></span>';
+  h += '</div></div>';
+
+  v.innerHTML = h;
+
+  const rungs = $$(".rung", v);
+  const body = $("#rungBody", v);
+  const showRung = (i) => {
+    rungs.forEach((r,j) => r.setAttribute("aria-selected", String(i===j)));
+    body.innerHTML = '<span class="eyebrow" style="color:var(--s' + (i+1) + ')">' + LEVELS[i] + ' &mdash; ' + s.maturity[i].l + '</span><p>' + s.maturity[i].d + '</p>';
+  };
+  rungs.forEach((r,i) => r.addEventListener("click", () => showRung(i)));
+  showRung(2);
+
+  $$(".tool-head", v).forEach(b => b.addEventListener("click", () => {
+    const t = b.parentElement;
+    t.dataset.open = t.dataset.open === "true" ? "false" : "true";
+  }));
+  $$("[data-term]", v).forEach(b => b.addEventListener("click", () => { go("glossary"); flashTerm(b.dataset.term); }));
+  wireCards(v);
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* =================== stacks =================== */
+function renderStacks(){
+  const v = $("#view-stacks");
+  let h = '<div class="wrap"><div class="page-head">' +
+    '<span class="eyebrow">Choosing a platform</span>' +
+    '<h1>The stacks, compared honestly</h1>' +
+    '<p class="lede">Nobody is best at everything, and the gaps are more informative than the strengths. Scores are a judgement of how completely each stack covers a stage out of the box &mdash; not how good the vendor is.</p></div>';
+
+  h += '<div class="section"><span class="eyebrow">Coverage by stage</span><h2>Where each stack is strong</h2>' +
+       '<div class="tablewrap" style="margin-top:14px"><table class="matrix"><thead><tr><th>Stage</th>' +
+       STACKS.map(s => '<th>' + s.n + '</th>').join("") + '</tr></thead><tbody>';
+  STAGES.forEach((st, i) => {
+    h += '<tr><td class="stagecell"><span class="n">' + st.n + '</span>' + st.name + '</td>';
+    STACKS.forEach(sk => {
+      const val = sk.sc[i];
+      h += '<td><span class="score" data-v="' + val + '" title="' + val + ' of 3">' +
+           [0,1,2].map(j => '<i class="' + (j < val ? "on" : "") + '"></i>').join("") + '</span></td>';
+    });
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>' +
+       '<div class="scorekey"><span><span class="score" data-v="1"><i class="on"></i><i></i><i></i></span> Partial &mdash; you will add something</span>' +
+       '<span><span class="score" data-v="2"><i class="on"></i><i class="on"></i><i></i></span> Solid</span>' +
+       '<span><span class="score" data-v="3"><i class="on"></i><i class="on"></i><i class="on"></i></span> Class-leading</span></div></div>';
+
+  h += '<div class="section"><span class="eyebrow">Profiles</span><h2>What you are actually buying</h2><div class="grid2" style="margin-top:14px">';
+  STACKS.forEach(s => {
+    h += '<div class="card"><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">' +
+         '<h3 style="font-size:17px">' + s.n + '</h3><span class="eyebrow">' + s.k + '</span></div>' +
+         '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.55">' + s.s + '</p>' +
+         '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-top:10px"><b style="color:var(--crit)">Watch: </b>' + s.w + '</p>' +
+         '<div class="fit" style="margin-top:12px"><b>Cost shape</b>' + s.c + '</div>' +
+         '<div class="fit" style="border-top:none;padding-top:6px"><b>Lock-in</b>' + s.l + '</div></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="section"><span class="eyebrow">Recommendation</span><h2>What we would pick, for whom</h2>' +
+       '<p class="prose" style="margin-bottom:18px">Pick the enterprise you most resemble. These are opinions, held with reasons attached, so you can disagree with the reason rather than the conclusion.</p>' +
+       '<div class="arche">' +
+       ARCHETYPES.map(a => '<button data-arch="' + a.id + '" aria-pressed="false"><span class="an">' + a.n + '</span><span class="ad">' + a.d + '</span></button>').join("") +
+       '</div><div id="archOut"></div></div></div>';
+
+  v.innerHTML = h;
+  const out = $("#archOut", v);
+  const pick = (id) => {
+    const a = ARCHETYPES.find(x => x.id === id);
+    $$("[data-arch]", v).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.arch === id)));
+    out.innerHTML = '<div class="card verdict">' +
+      '<div class="pick"><span class="lab">We would start with</span><span class="val">' + a.pick + '</span></div>' +
+      '<p class="prose" style="font-size:16.5px">' + a.why + '</p>' +
+      '<div><span class="eyebrow" style="display:block;margin-bottom:9px">Add alongside it</span><ul class="ticks good">' +
+      a.add.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' +
+      '<div class="note" style="margin-top:4px"><span class="eyebrow">The trap</span><p>' + a.watch + '</p></div></div>';
+  };
+  $$("[data-arch]", v).forEach(b => b.addEventListener("click", () => pick(b.dataset.arch)));
+  pick(ARCHETYPES[0].id);
+}
+
+/* =================== maturity check =================== */
+const scores = STAGES.map(() => 0);
+
+function renderMaturity(){
+  const v = $("#view-maturity");
+  let h = '<div class="wrap"><div class="page-head">' +
+    '<span class="eyebrow">Self-assessment</span>' +
+    '<h1>Where are you, honestly?</h1>' +
+    '<p class="lede">Score each stage from 1 to 5 using the ladders in this atlas. Two minutes of honesty is worth more than a quarter of consultancy. Nothing is sent anywhere &mdash; this stays in your browser.</p></div>';
+
+  h += '<div class="section"><span class="eyebrow">Twelve questions</span><h2>Rate each stage</h2><div style="margin-top:10px">';
+  STAGES.forEach((s,i) => {
+    h += '<div class="q"><div class="qt"><span class="n">' + s.n + '</span>' + s.name + '</div>' +
+         '<div class="seg" data-i="' + i + '">' +
+         [1,2,3,4,5].map(l => '<button data-l="' + l + '" aria-pressed="false" style="--sel:var(--s' + l + ')" aria-label="' + s.name + ' level ' + l + '">' + l + '</button>').join("") +
+         '</div><div class="qd">' + s.maturity[0].l + ' &rarr; ' + s.maturity[4].l + '</div></div>';
+  });
+  h += '</div><div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">' +
+       '<button class="icon-btn" id="resetBtn" style="width:auto;padding:0 12px;height:32px;font-size:12.5px">Reset</button>' +
+       '<button class="icon-btn" id="fillBtn" style="width:auto;padding:0 12px;height:32px;font-size:12.5px">Fill with a typical enterprise</button>' +
+       '</div></div>';
+
+  h += '<div class="section" id="resultSec"><span class="eyebrow">Your profile</span><h2>Result</h2><div id="result" style="margin-top:16px"></div></div></div>';
+  v.innerHTML = h;
+
+  $$(".seg", v).forEach(seg => {
+    $$("button", seg).forEach(b => b.addEventListener("click", () => {
+      const i = +seg.dataset.i, l = +b.dataset.l;
+      scores[i] = (scores[i] === l) ? 0 : l;
+      $$("button", seg).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.l === scores[i])));
+      drawResult();
+    }));
+  });
+  $("#resetBtn", v).addEventListener("click", () => {
+    scores.fill(0);
+    $$(".seg button", v).forEach(x => x.setAttribute("aria-pressed","false"));
+    drawResult();
+  });
+  $("#fillBtn", v).addEventListener("click", () => {
+    const typical = [2,3,3,3,2,2,3,2,1,3,1,2];
+    typical.forEach((t,i) => scores[i] = t);
+    $$(".seg", v).forEach(seg => {
+      const i = +seg.dataset.i;
+      $$("button", seg).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.l === scores[i])));
+    });
+    drawResult();
+  });
+  drawResult();
+}
+
+function drawResult(){
+  const box = $("#result");
+  if(!box) return;
+  const answered = scores.filter(s => s > 0);
+  if(answered.length === 0){
+    box.innerHTML = '<div class="card flat"><p style="color:var(--ink-3);font-size:14px">Score a stage above and your profile appears here &mdash; overall position, the shape of your estate, and the three gaps worth attacking first.</p></div>';
+    return;
+  }
+  const avg = answered.reduce((a,b) => a+b, 0) / answered.length;
+  const band = avg < 2 ? ["crit","Foundational"] : avg < 3 ? ["warn","Developing"] : avg < 4 ? ["good","Established"] : ["good","Leading"];
+
+  let h = '<div class="card" style="margin-bottom:18px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">' +
+    '<div><span class="eyebrow" style="display:block;margin-bottom:6px">Average across ' + answered.length + ' scored stage' + (answered.length===1?"":"s") + '</span>' +
+    '<div class="hero-num"><span class="v">' + avg.toFixed(1) + '</span><span class="of">/ 5</span>' +
+    '<span class="pill ' + band[0] + '" style="margin-left:6px">' + band[1] + '</span></div></div>' +
+    '<p style="font-size:13px;color:var(--ink-3);max-width:34ch">Most enterprises sit between 2.2 and 3.0, strong on storage and reporting, weak on meaning and governance.</p>' +
+    '</div></div>';
+
+  h += '<div class="card" style="margin-bottom:18px"><span class="eyebrow" style="display:block;margin-bottom:14px">Profile &mdash; bar shows your level, the marker shows a realistic target of 4</span><div class="profile">';
+  STAGES.forEach((s,i) => {
+    const val = scores[i];
+    h += '<div class="prow"><div class="pl">' + s.name + '</div>' +
+         '<div class="ptrack">' +
+         (val ? '<div class="pfill" style="width:' + (val/5*100) + '%;background:var(--s' + val + ')"></div>' : '') +
+         '<div class="ptick" style="left:' + (TARGET/5*100) + '%"></div></div>' +
+         '<div class="pv">' + (val ? val : "&ndash;") + '</div></div>';
+  });
+  h += '</div></div>';
+
+  const gaps = STAGES.map((s,i) => ({s, i, v: scores[i]})).filter(x => x.v > 0 && x.v < TARGET)
+    .sort((a,b) => a.v - b.v || a.i - b.i).slice(0,3);
+  if(gaps.length){
+    h += '<div class="card"><span class="eyebrow" style="display:block;margin-bottom:6px">Where to spend next</span>' +
+         '<h3 style="margin-bottom:4px">Your three biggest gaps, and the next concrete step for each</h3>';
+    gaps.forEach((g,r) => {
+      const nextLevel = g.s.maturity[g.v];
+      h += '<div class="gap-item"><span class="rank">' + String(r+1).padStart(2,"0") + '</span><div>' +
+           '<div class="gt2">' + g.s.name + ' &mdash; now at level ' + g.v + '</div>' +
+           '<div class="gd"><b style="color:var(--ink)">Getting to level ' + (g.v+1) + ' (' + nextLevel.l + '):</b> ' + nextLevel.d + '</div>' +
+           '<button class="gt" style="margin-top:8px;font-size:12.5px" data-stage="' + g.s.id + '">Open stage ' + g.s.n + ' &rarr;</button>' +
+           '</div></div>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="card"><p class="prose" style="font-size:16px">Everything you have scored is at level 4 or above. Score the remaining stages, or re-read the ladders &mdash; self-assessments are usually a level too generous, particularly on governance and semantics.</p></div>';
+  }
+  box.innerHTML = h;
+  wireCards(box);
+}
+
+/* =================== glossary =================== */
+function renderGlossary(){
+  const v = $("#view-glossary");
+  let h = '<div class="wrap"><div class="page-head">' +
+    '<span class="eyebrow">Vocabulary</span><h1>Plain-English glossary</h1>' +
+    '<p class="lede">The terms that get used loosely in vendor meetings, defined so you can tell when they are being used precisely and when they are being used decoratively.</p></div>' +
+    '<div class="section"><input class="gsearch" id="gsearch" placeholder="Filter terms&hellip;" aria-label="Filter glossary terms">' +
+    '<dl class="glist" id="glist">' +
+    GLOSSARY.slice().sort((a,b) => a.t.localeCompare(b.t)).map(g =>
+      '<div class="gentry" id="g-' + g.t.replace(/[^a-z0-9]/gi,"").toLowerCase() + '"><dt>' + g.t + '</dt><dd>' + g.d + '</dd></div>').join("") +
+    '</dl></div></div>';
+  v.innerHTML = h;
+  $("#gsearch", v).addEventListener("input", (e) => {
+    const q = e.target.value.toLowerCase();
+    $$(".gentry", v).forEach(x => { x.style.display = x.textContent.toLowerCase().includes(q) ? "" : "none"; });
+  });
+}
+
+function flashTerm(term){
+  const id = "g-" + term.replace(/[^a-z0-9]/gi,"").toLowerCase();
+  setTimeout(() => {
+    const t = document.getElementById(id);
+    if(t){ t.scrollIntoView({behavior:"smooth", block:"center"}); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }
+  }, 60);
+}
+
+/* =================== routing =================== */
+let currentRoute = "map";
+
+function go(route){
+  show(route);
+  try { if(location.hash.slice(1) !== route) location.hash = route; } catch(e){}
+  document.body.removeAttribute("data-rail");
+  $("#railToggle").setAttribute("aria-expanded","false");
+}
+
+function show(route){
+  currentRoute = route || "map";
+  const parts = (route || "map").split("/");
+  const view = parts[0];
+  const ids = ["map","stage","stacks","maturity","glossary"];
+  const target = ids.includes(view) ? view : "map";
+  $$(".view").forEach(x => x.setAttribute("data-active", String(x.id === "view-" + target)));
+  $$("#topnav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.view === target)));
+  $$(".rail-util button").forEach(b => b.setAttribute("aria-current", String(b.dataset.view === target)));
+  $$(".stage-link").forEach(b => b.setAttribute("aria-current", String(target === "stage" && b.dataset.stage === parts[1])));
+  if(target === "stage") renderStage(parts[1]);
+  else window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* =================== theme =================== */
+function initTheme(){
+  let saved = null;
+  try { saved = localStorage.getItem("atlas-theme"); } catch(e){}
+  if(saved) document.documentElement.setAttribute("data-theme", saved);
+  $("#themeBtn").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const now = cur ? (cur === "dark" ? "light" : "dark") : (sysDark ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", now);
+    try { localStorage.setItem("atlas-theme", now); } catch(e){}
+  });
+}
+
+/* =================== boot =================== */
+buildRail();
+buildTopnav();
+renderMap();
+renderStacks();
+renderMaturity();
+renderGlossary();
+initTheme();
+
+$("#railToggle").addEventListener("click", () => {
+  const open = document.body.getAttribute("data-rail") === "open";
+  if(open) document.body.removeAttribute("data-rail"); else document.body.setAttribute("data-rail","open");
+  $("#railToggle").setAttribute("aria-expanded", String(!open));
+});
+$("#scrim").addEventListener("click", () => {
+  document.body.removeAttribute("data-rail");
+  $("#railToggle").setAttribute("aria-expanded","false");
+});
+$("#scrim").removeAttribute("hidden");
+window.addEventListener("hashchange", () => { const r = location.hash.slice(1) || "map"; if(r !== currentRoute) show(r); });
+show(location.hash.slice(1) || "map");
+</script>
