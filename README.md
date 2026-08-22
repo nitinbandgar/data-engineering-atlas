@@ -73,3 +73,21 @@ v1 — full skeleton across all twelve stages with real content throughout.
 Possible next steps: deep-dive sub-pages behind the technical layers, a printable or
 exportable maturity result for workshops, and a worked end-to-end example tracing one
 company decision through all twelve stages.
+
+## GitHub Pages
+
+The atlas is served publicly at **https://nitinbandgar.github.io/data-engineering-atlas/**
+
+`index.html` is generated, not hand-edited. `atlas.html` is the single source of truth:
+it is also published as a Claude artifact, whose host wraps it in its own
+`<!doctype html><head>...<body>` skeleton, so the file must not carry those tags itself.
+Served raw by Pages that absence would trigger quirks mode, so `build-pages.sh` wraps the
+same content in a proper standards-mode document.
+
+After any change to `atlas.html`:
+
+```bash
+./build-pages.sh
+```
+
+then commit both files. Never edit `index.html` directly — it is overwritten.
