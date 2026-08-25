@@ -400,6 +400,260 @@ footer.foot{border-top:1px solid var(--rule);margin-top:44px;padding:22px var(--
 }
 </style>
 
+<style>
+/* ============================================================
+   v2 additions: collapsible rail, interactive figures,
+   side-by-side tooling, "what great looks like"
+   ============================================================ */
+
+/* ---------- collapsible rail (desktop) ---------- */
+@media (min-width:1001px){
+  .layout{transition:grid-template-columns .26s cubic-bezier(.2,.8,.3,1)}
+  aside.rail{transition:transform .26s cubic-bezier(.2,.8,.3,1), opacity .18s ease}
+  body[data-rail-collapsed="true"] .layout{grid-template-columns:0 minmax(0,1fr)}
+  body[data-rail-collapsed="true"] aside.rail{transform:translateX(-101%);opacity:0;pointer-events:none;visibility:hidden}
+  body[data-rail-collapsed="true"] .wrap{max-width:1140px}
+  body[data-rail-collapsed="true"] main{padding-left:6px}
+  #railToggle{display:grid}
+}
+@media (prefers-reduced-motion:reduce){
+  .layout,aside.rail{transition:none}
+}
+.rail-head{align-items:center}
+.rail-collapse{
+  display:none;width:24px;height:24px;place-items:center;border:1px solid var(--rule);
+  border-radius:3px;color:var(--ink-3);font-size:11px;line-height:1;background:var(--surface);
+}
+.rail-collapse:hover{color:var(--ink);border-color:var(--rule-2)}
+@media (min-width:1001px){ .rail-collapse{display:grid} }
+
+/* ---------- figure shell ---------- */
+.fig{
+  border:1px solid var(--rule);border-radius:6px;background:var(--surface);
+  overflow:hidden;box-shadow:var(--shadow);
+}
+.fig-head{padding:15px 18px 14px;border-bottom:1px solid var(--rule);background:var(--surface-2)}
+.fig-head h3{font-size:15px;margin-bottom:5px}
+.fig-head p{font-size:13px;color:var(--ink-2);line-height:1.5;max-width:74ch}
+.fig-tabs{
+  display:flex;gap:3px;padding:11px 12px 0;flex-wrap:wrap;
+  border-bottom:1px solid var(--rule);background:var(--surface-2);
+}
+.fig-tab{
+  padding:8px 12px 9px;border:1px solid transparent;border-bottom:none;
+  border-radius:4px 4px 0 0;font-size:12.5px;color:var(--ink-2);
+  position:relative;top:1px;transition:.13s;line-height:1.3;text-align:left;
+}
+.fig-tab:hover{color:var(--ink);background:var(--surface-3)}
+.fig-tab[aria-selected="true"]{
+  background:var(--surface);border-color:var(--rule);color:var(--ink);font-weight:600;
+}
+.fig-tab .tk{
+  display:block;font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:2px;
+}
+.fig-tab[aria-selected="true"] .tk{color:var(--accent)}
+.fig-body{padding:18px}
+.fig-body > .fmeta{
+  font-size:13px;color:var(--ink-3);margin-bottom:14px;font-family:var(--f-mono);
+}
+.fig-body p{font-size:14px;color:var(--ink-2);line-height:1.6;max-width:72ch}
+.fig-body p + p{margin-top:10px}
+.fig-body b{color:var(--ink)}
+.fig-note{
+  margin-top:14px;padding:11px 14px;border-left:2px solid var(--struct);
+  background:var(--struct-soft);border-radius:0 4px 4px 0;font-size:13.5px;
+  color:var(--ink);line-height:1.55;
+}
+.fig-note.bad{border-left-color:var(--crit);background:var(--accent-soft)}
+
+/* ---------- bars inside a figure ---------- */
+.fbars{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.fbar{display:grid;grid-template-columns:132px 86px minmax(0,1fr);gap:13px;align-items:center}
+.fbar .fl{font-size:12.5px;color:var(--ink-2);text-align:right;line-height:1.25}
+.fbar .fl i{display:block;font-style:normal;font-size:10px;color:var(--ink-3);font-family:var(--f-mono)}
+.fbar .ft{position:relative;height:13px;background:var(--surface-3);border-radius:3px;overflow:hidden}
+.fbar .ff{height:100%;border-radius:3px;transition:width .45s cubic-bezier(.2,.8,.3,1)}
+.fbar .fv{font-size:12.5px;color:var(--ink);line-height:1.3}
+
+/* ---------- data tables inside a figure ---------- */
+.fscroll{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--surface)}
+table.ftab{border-collapse:collapse;width:100%;min-width:440px;font-size:12.5px}
+table.ftab th{
+  font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-2);font-weight:500;text-align:left;padding:9px 11px;
+  background:var(--surface-2);border-bottom:1px solid var(--rule-2);white-space:nowrap;
+}
+table.ftab td{
+  padding:8px 11px;border-bottom:1px solid var(--rule);color:var(--ink-2);
+  vertical-align:top;line-height:1.45;
+}
+table.ftab tbody tr:last-child td{border-bottom:none}
+table.ftab tbody tr:hover td{background:var(--surface-2)}
+table.ftab td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ftab td.key{color:var(--ink);font-weight:500}
+table.ftab td.bad{color:var(--crit)}
+table.ftab td.good{color:var(--good)}
+table.ftab td.mask{font-family:var(--f-mono);color:var(--ink-3);letter-spacing:.06em}
+table.ftab tr.bad td{background:color-mix(in srgb,var(--crit) 8%,transparent)}
+table.ftab tr.bad td:first-child{box-shadow:inset 2px 0 0 var(--crit)}
+.ftag{
+  display:inline-block;font-family:var(--f-mono);font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;padding:2px 5px;border-radius:2px;border:1px solid var(--rule-2);
+  color:var(--ink-3);white-space:nowrap;
+}
+.ftag.on{color:var(--good);border-color:var(--good)}
+.ftag.off{color:var(--crit);border-color:var(--crit)}
+
+/* ---------- pipeline figure ---------- */
+.psteps{display:flex;overflow-x:auto;background:var(--surface-2);border-bottom:1px solid var(--rule)}
+.pstep{
+  flex:1 0 auto;min-width:158px;padding:12px 15px 13px;text-align:left;
+  border-right:1px solid var(--rule);transition:.14s;position:relative;
+}
+.pstep:last-child{border-right:none}
+.pstep:hover{background:var(--surface-3)}
+.pstep[aria-selected="true"]{background:var(--surface)}
+.pstep[aria-selected="true"]::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--bar,var(--struct));
+}
+.pstep .pn{
+  display:block;font-family:var(--f-mono);font-size:9px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.pstep .pt{display:block;font-size:13.5px;font-weight:600;margin-top:3px;line-height:1.25}
+.pstep .pm{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.3}
+.pstep[aria-selected="true"] .pn{color:var(--accent)}
+
+/* ---------- graph figure ---------- */
+.graphwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr)}
+.graphbox{border-right:1px solid var(--rule);background:var(--surface);min-width:0}
+.graphbox svg{display:block;width:100%;height:auto}
+.gn{cursor:pointer}
+.gn rect{
+  fill:var(--surface-2);stroke:var(--rule-2);stroke-width:1;rx:4;
+  transition:fill .15s, stroke .15s;
+}
+.gn text{
+  fill:var(--ink);font-family:var(--f-display);font-size:11px;font-weight:600;
+  text-anchor:middle;dominant-baseline:middle;pointer-events:none;
+}
+.gn .gsub{fill:var(--ink-3);font-size:8.5px;font-weight:400;font-family:var(--f-mono)}
+.gn:hover rect{stroke:var(--struct)}
+.gn[aria-selected="true"] rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.gn[data-kind="out"] rect{stroke-dasharray:3 2}
+.gedge{stroke:var(--rule-2);stroke-width:1.2;fill:none;marker-end:url(#arrow)}
+.gedge.hot{stroke:var(--accent);stroke-width:1.8}
+.gelabel{fill:var(--ink-3);font-family:var(--f-mono);font-size:8px;text-anchor:middle}
+.gdetail{padding:16px 17px;min-width:0}
+.gdetail h4{font-size:14px;margin-bottom:3px}
+.gdetail .gk{
+  font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);display:block;margin-bottom:9px;
+}
+.gdetail dl{margin:0;display:flex;flex-direction:column;gap:9px}
+.gdetail dt{
+  font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:3px;
+}
+.gdetail dd{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.gdetail dd code{font-family:var(--f-mono);font-size:11.5px;color:var(--ink)}
+.ghint{font-size:11.5px;color:var(--ink-3);padding:10px 17px 14px;font-style:italic}
+
+/* ---------- side-by-side tooling ---------- */
+.toolwrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+table.tools{border-collapse:collapse;width:100%;table-layout:fixed}
+table.tools col.attrcol{width:104px}
+table.tools col.toolcol{width:242px}
+table.tools th,table.tools td{
+  border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:12px 14px;vertical-align:top;text-align:left;
+}
+table.tools tr:last-child th,table.tools tr:last-child td{border-bottom:none}
+table.tools th:last-child,table.tools td:last-child{border-right:none}
+table.tools thead th{background:var(--surface-2);border-bottom:1px solid var(--rule-2)}
+table.tools thead th.corner{background:var(--surface-2)}
+table.tools thead .tname{font-size:13.5px;font-weight:600;line-height:1.3;display:block}
+table.tools thead .ttype{
+  display:inline-block;margin-top:6px;font-family:var(--f-mono);font-size:9px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+  border:1px solid var(--rule-2);border-radius:2px;padding:2px 5px;
+}
+table.tools tbody th{
+  background:var(--surface-2);font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;font-weight:500;color:var(--ink-2);
+}
+table.tools tbody th.helps{color:var(--good)}
+table.tools tbody th.hurts{color:var(--crit)}
+table.tools tbody th.read{color:var(--accent)}
+table.tools ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+table.tools li{font-size:12.5px;line-height:1.45;color:var(--ink-2);padding-left:11px;position:relative}
+table.tools li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:1.5px;background:var(--rule-2)}
+table.tools td.readcell{font-size:12.5px;line-height:1.5;color:var(--ink)}
+table.tools td.hi,table.tools thead th.hi{background:var(--surface-3)}
+.scrollhint{
+  font-size:11.5px;color:var(--ink-3);margin-top:9px;display:flex;align-items:center;gap:7px;
+  font-family:var(--f-mono);
+}
+
+/* ---------- what great looks like ---------- */
+details.great{
+  border:1px solid var(--struct);border-radius:6px;
+  background:color-mix(in srgb,var(--struct-soft) 70%, var(--surface));
+}
+details.great summary{
+  list-style:none;cursor:pointer;padding:14px 17px;display:flex;align-items:center;gap:11px;
+  font-size:14px;font-weight:600;
+}
+details.great summary::-webkit-details-marker{display:none}
+details.great summary .plus{font-family:var(--f-mono);color:var(--struct);font-size:15px;line-height:1}
+details.great summary .hint{
+  margin-left:auto;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--struct);font-weight:400;white-space:nowrap;
+}
+details.great[open] summary{border-bottom:1px solid var(--struct)}
+.great-body{padding:17px 18px 19px;background:var(--surface);border-radius:0 0 5px 5px}
+.great-body > .scene{font-family:var(--f-prose);font-size:16.5px;line-height:1.6;color:var(--ink)}
+.great-body .co{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:11px;
+}
+.great-body .co::before{content:"";width:16px;height:1px;background:var(--rule-2)}
+.artefact{margin-top:16px}
+.artefact > .alab{
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-3);display:block;margin-bottom:8px;
+}
+pre.spec{
+  margin:0;font-family:var(--f-mono);font-size:12px;line-height:1.6;background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:5px;padding:14px 16px;overflow-x:auto;
+  color:var(--ink-2);white-space:pre;
+}
+pre.spec b{color:var(--ink);font-weight:600}
+pre.spec i{color:var(--ink-3);font-style:normal}
+pre.spec u{color:var(--struct);text-decoration:none}
+.signs{margin-top:16px}
+.signs > .alab{
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-3);display:block;margin-bottom:9px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:820px){
+  .graphwrap{grid-template-columns:minmax(0,1fr)}
+  .graphbox{border-right:none;border-bottom:1px solid var(--rule)}
+  .fbar{grid-template-columns:110px 68px minmax(0,1fr);gap:9px}
+  .fbar .fl{font-size:11.5px}
+  .fig-body{padding:15px}
+}
+@media (max-width:640px){
+  .fbar{grid-template-columns:minmax(0,1fr) 60px;gap:8px}
+  .fbar .fl{text-align:left}
+  .fbar .fv{grid-column:1 / -1;font-size:12px;color:var(--ink-2)}
+  .fig-tab{padding:7px 9px;font-size:12px}
+}
+</style>
+
 <header class="top">
   <button id="railToggle" class="icon-btn" aria-label="Open sections" aria-expanded="false">&#8801;</button>
   <div class="brand"><span class="dot"></span>Data&nbsp;Engineering&nbsp;Atlas</div>
@@ -869,6 +1123,722 @@ const GLOSSARY = [
   {t:"Vector search", d:"Finding text by meaning rather than keyword, using numeric embeddings. Excellent for documents; a poor substitute for structured query when the answer is a number."}
 ];
 
+/* =================== interactive figures ===================
+   Three reusable renderers drive every stage figure:
+   switcher (tabs + bars/tables/prose), pipeline (data transforming
+   step by step) and graph (clickable node-link diagram).
+   Worked examples all use one fictional company, Meridian Retail:
+   420 stores, an e-commerce arm, 2,800 staff.
+   ========================================================== */
+const FIGURES = {
+
+purpose:{
+  kind:"switcher",
+  title:"Work backwards from the decision",
+  lede:"The same company, three real decisions. Watch how completely the data requirements change &mdash; and how much of the estate each one lets you ignore.",
+  tabKey:"Decision",
+  options:[
+    {k:"Weekly", n:"Who should the retention team call?", meta:"Retention &mdash; Monday morning call list",
+     body:"A human picks up a phone and has a conversation. That single fact sets every requirement below: the list only has to be right once a week, the phone number has to be correct, and the order total merely has to be roughly right because nobody will quote it to the penny.",
+     table:{cols:["Requirement","What the decision dictates"], rows:[
+       {d:[{v:"Data needed",c:"key"},"Contact details, 24 months of orders, service complaints, churn score"]},
+       {d:[{v:"Freshness",c:"key"},"Weekly. The team calls on Mondays; anything fresher is wasted effort"]},
+       {d:[{v:"Accuracy",c:"key"},"Phone number must be exact. Order totals can be approximate"]},
+       {d:[{v:"Owner",c:"key"},"Head of Retention &mdash; a business role, not the data team"]},
+       {d:[{v:"Safe to ignore",c:"key"},{v:"Clickstream, product images, anything older than 24 months",c:"good"}]}
+     ]}},
+    {k:"Hourly", n:"Reroute tomorrow's deliveries?", meta:"Logistics &mdash; storm response",
+     body:"A duty manager decides tonight what happens tomorrow. Recency dominates: the last hour of shipment scans matters more than the last five years of sales history, and most of the warehouse is irrelevant to the question.",
+     table:{cols:["Requirement","What the decision dictates"], rows:[
+       {d:[{v:"Data needed",c:"key"},"Open shipments, depot locations, route plans, weather feed, promised dates"]},
+       {d:[{v:"Freshness",c:"key"},"Hourly, and the most recent hour carries the most weight"]},
+       {d:[{v:"Accuracy",c:"key"},"Shipment status must be exact; ETA estimates can sit within two hours"]},
+       {d:[{v:"Owner",c:"key"},"Logistics duty manager, with a named deputy for nights"]},
+       {d:[{v:"Safe to ignore",c:"key"},{v:"Historical sales, marketing data, anything not moving tomorrow",c:"good"}]}
+     ]}},
+    {k:"Seconds", n:"Can we promise 2-day delivery?", meta:"E-commerce &mdash; checkout page",
+     body:"No human is involved at all. The page answers in the time it takes to render, and an over-promise costs a refund and often the customer. This is the decision that justifies real-time infrastructure &mdash; and the only one of the three that does.",
+     table:{cols:["Requirement","What the decision dictates"], rows:[
+       {d:[{v:"Data needed",c:"key"},"Live stock by location, inbound purchase orders, carrier cut-off times"]},
+       {d:[{v:"Freshness",c:"key"},{v:"Seconds. The answer is wrong the moment it is stale",c:"bad"}]},
+       {d:[{v:"Accuracy",c:"key"},{v:"Exact. An over-promise costs a refund and a customer",c:"bad"}]},
+       {d:[{v:"Owner",c:"key"},"E-commerce product owner, with an availability SLA"]},
+       {d:[{v:"Safe to ignore",c:"key"},{v:"Anything not affecting this SKU in the next 72 hours",c:"good"}]}
+     ]}}
+  ],
+  note:"Same company, same underlying estate &mdash; yet freshness ranges from weekly to sub-second, and the accountable owner changes every time. A single platform decision cannot serve all three well, which is precisely why this stage comes before any technology choice."
+},
+
+ingest:{
+  kind:"switcher",
+  title:"Four ways to get the data out",
+  lede:"Every ingestion argument comes down to these four patterns and what you are willing to pay for freshness. Select one to see the trade it makes.",
+  tabKey:"Pattern",
+  options:[
+    {k:"Simplest", n:"Full extract", meta:"Copy the whole table, every run",
+     bars:[
+       {l:"Freshness", h:"higher = fresher", v:1, t:"Nightly at best"},
+       {l:"Fidelity", h:"higher = more faithful", v:3, t:"Complete, but only as of the snapshot"},
+       {l:"Load on source", h:"higher = heavier", v:5, t:"Reads every row, every night"},
+       {l:"Complexity", h:"higher = harder to run", v:1, t:"One scheduled query"}
+     ],
+     body:"The honest starting point. It is correct, trivially debuggable, and re-runnable &mdash; and it stops working the moment the table outgrows the nightly window. Most estates keep a handful of these forever for small reference tables, which is entirely reasonable.",
+     note:{t:"Perfectly fine for a 40,000-row product catalogue. Ruinous for 900 million transaction rows."}},
+    {k:"Common", n:"Incremental", meta:"Copy only what changed since a watermark",
+     bars:[
+       {l:"Freshness", h:"higher = fresher", v:2, t:"Hourly to nightly"},
+       {l:"Fidelity", h:"higher = more faithful", v:2, t:"Misses hard deletes and late updates"},
+       {l:"Load on source", h:"higher = heavier", v:2, t:"Reads only the changed slice"},
+       {l:"Complexity", h:"higher = harder to run", v:2, t:"Needs a watermark column you can trust"}
+     ],
+     body:"The workhorse of most estates, and the source of most silent data bugs. It depends entirely on a <b>modified_at</b> column being maintained honestly by the source application &mdash; and when a row is deleted outright, or back-dated by a correction, incremental loading simply never sees it.",
+     note:{t:"The classic failure: a record is deleted in the source and lives on in your warehouse forever, quietly inflating every count.", bad:true}},
+    {k:"Faithful", n:"Change data capture", meta:"Read the database's own transaction log",
+     bars:[
+       {l:"Freshness", h:"higher = fresher", v:4, t:"Seconds to minutes"},
+       {l:"Fidelity", h:"higher = more faithful", v:5, t:"Every insert, update and delete"},
+       {l:"Load on source", h:"higher = heavier", v:1, t:"Reads the log, never queries the tables"},
+       {l:"Complexity", h:"higher = harder to run", v:4, t:"Connectors, offsets and replay to operate"}
+     ],
+     body:"The most faithful view of an operational database available, and remarkably gentle on the source because it never runs a query against it. The cost is operational: you are now running a distributed system with offsets, schema registries and replay semantics, and the people who can debug it are expensive.",
+     note:{t:"Deletes finally arrive. If a row vanishes from the source, you see the delete event and can act on it."}},
+    {k:"Best", n:"Event streaming", meta:"The source application publishes facts",
+     bars:[
+       {l:"Freshness", h:"higher = fresher", v:5, t:"Sub-second"},
+       {l:"Fidelity", h:"higher = more faithful", v:5, t:"The source states what happened, directly"},
+       {l:"Load on source", h:"higher = heavier", v:1, t:"No query against the source at all"},
+       {l:"Complexity", h:"higher = harder to run", v:5, t:"Only possible if the application was built for it"}
+     ],
+     body:"The source emits <b>OrderPlaced</b> rather than you inferring an order from a changed row. It is the highest-fidelity option because intent is captured, not reconstructed &mdash; and it is unavailable to you unless the application team builds it, which makes it an organisational choice more than a data one.",
+     note:{t:"You cannot buy your way to this pattern. It is a change to the systems that produce the data, negotiated with the teams that own them."}}
+  ],
+  note:"Read the bars as a budget, not a scoreboard. Freshness is bought with operational complexity, and every organisation has a limited supply of the people who can carry it &mdash; so spend real-time capability only where a decision genuinely cannot wait."
+},
+
+storage:{
+  kind:"switcher",
+  title:"Lake, warehouse, or lakehouse?",
+  lede:"Three answers to the question of where data lives. The lakehouse won the argument for most enterprises &mdash; this is why.",
+  tabKey:"Architecture",
+  options:[
+    {k:"Open", n:"Data lake", meta:"Files in object storage",
+     bars:[
+       {l:"Storage economy", h:"higher = cheaper", v:5, t:"Pennies per TB per month"},
+       {l:"SQL performance", h:"higher = faster", v:2, t:"Fine for scans, poor for interactive"},
+       {l:"Unstructured data", h:"higher = better", v:5, t:"Images, audio, logs, anything"},
+       {l:"Governance", h:"higher = more mature", v:1, t:"Whatever you build yourself"},
+       {l:"Portability", h:"higher = more portable", v:5, t:"Open files, readable by any engine"}
+     ],
+     body:"Cheap, open, and accepts anything &mdash; which is exactly the problem. Without transactions, a reader can catch a writer mid-flight and see half a table. Without a catalog, nobody can find anything. The industry's term for the failure mode is the data swamp, and it was earned.",
+     note:{t:"A lake with no catalog and no table format is a very economical way to lose track of your data.", bad:true}},
+    {k:"Strict", n:"Cloud warehouse", meta:"A managed, highly tuned database",
+     bars:[
+       {l:"Storage economy", h:"higher = cheaper", v:2, t:"Storage priced at a premium"},
+       {l:"SQL performance", h:"higher = faster", v:5, t:"Interactive on billions of rows"},
+       {l:"Unstructured data", h:"higher = better", v:2, t:"Improving, still second class"},
+       {l:"Governance", h:"higher = more mature", v:4, t:"Mature and built in"},
+       {l:"Portability", h:"higher = more portable", v:2, t:"Proprietary internals"}
+     ],
+     body:"Superb at the thing it does: structured data, SQL, many concurrent analysts, very little administration. You pay for that in storage cost, in weaker handling of anything that is not a table, and in the fact that your data now lives inside somebody's proprietary format.",
+     note:{t:"Still the fastest route to a productive analyst population. If your estate is genuinely all tables, this may be the whole answer."}},
+    {k:"Converged", n:"Lakehouse", meta:"Open storage plus a table format",
+     bars:[
+       {l:"Storage economy", h:"higher = cheaper", v:4, t:"Object storage with a metadata layer"},
+       {l:"SQL performance", h:"higher = faster", v:4, t:"Close to warehouse on most workloads"},
+       {l:"Unstructured data", h:"higher = better", v:5, t:"First class, alongside tables"},
+       {l:"Governance", h:"higher = more mature", v:4, t:"Catalog-driven and maturing quickly"},
+       {l:"Portability", h:"higher = more portable", v:4, t:"Open table formats travel between engines"}
+     ],
+     body:"Delta Lake or Apache Iceberg add a metadata layer over cheap files that provides atomic commits, snapshot isolation, time travel and schema enforcement. That combination is what makes cheap storage safe to run a business on, and it is why the <b>format</b> &mdash; not the vendor &mdash; is now the durable architectural decision.",
+     note:{t:"Choosing an open table format is the best insurance available against being locked into a compute vendor. The data stays readable by whatever engine comes next."}}
+  ],
+  note:"Notice that the lakehouse does not win on any single bar. It wins by having no disqualifying weakness &mdash; which, for a foundation you expect to keep for a decade, is the property that actually matters."
+},
+
+transform:{
+  kind:"pipeline",
+  title:"Watch one order become a number",
+  lede:"The same four orders from Meridian's till and website, at each layer. This is what transformation actually does &mdash; and why all three layers are kept.",
+  steps:[
+    {k:"01", n:"Bronze", meta:"Raw, exactly as it arrived", tone:"var(--s2)",
+     body:"A faithful copy of what the source systems sent. Nothing is fixed, because fixing it here would destroy the evidence you need when somebody disputes a number.",
+     table:{cols:["ORD_ID","CUST_TYP_CD","ORD_DT","AMT","CCY","SRC"], rows:[
+       {d:[{v:"8841",c:"num"},{v:"04",c:"num"},{v:"12/03/2026",c:"num"},{v:"1299.00",c:"num"},"GBP","POS"]},
+       {cls:"bad", d:[{v:"8841",c:"num"},{v:"04",c:"num"},{v:"12/03/2026",c:"num"},{v:"1299.00",c:"num"},"GBP","POS"]},
+       {d:[{v:"8842",c:"num"},{v:"01",c:"num"},{v:"2026-03-12",c:"num"},{v:"89.99",c:"num"},"GBP","WEB"]},
+       {d:[{v:"8843",c:"num"},{v:"04",c:"num"},{v:"03/12/2026",c:"num"},{v:"245.50",c:"num"},{v:"USD",c:"bad"},"WEB"]},
+       {d:[{v:"8844",c:"num"},{v:"NULL",c:"bad"},{v:"12/03/2026",c:"num"},{v:"-45.00",c:"bad"},"GBP","POS"]}
+     ]},
+     note:{t:"Two different date formats, a duplicated order, a null customer type, a second currency, and a negative amount that is either a refund or an error. None of this is a failure &mdash; bronze is <b>supposed</b> to look like this. The one rule: never edit it.", bad:true}},
+    {k:"02", n:"Silver", meta:"Cleaned, conformed, de-duplicated", tone:"var(--s3)",
+     body:"One row per real-world order, in the vocabulary of the business rather than the vocabulary of the till. Every change made here is a business rule that now lives in one reviewable place instead of in forty spreadsheets.",
+     table:{cols:["order_id","customer_segment","order_date","amount_gbp","order_type","channel"], rows:[
+       {d:[{v:"8841",c:"num"},{v:"Small business",c:"key"},{v:"2026-03-12",c:"num"},{v:"1299.00",c:"num"},"Sale","Store"]},
+       {d:[{v:"8842",c:"num"},{v:"Consumer",c:"key"},{v:"2026-03-12",c:"num"},{v:"89.99",c:"num"},"Sale","Web"]},
+       {d:[{v:"8843",c:"num"},{v:"Small business",c:"key"},{v:"2026-03-12",c:"num"},{v:"193.85",c:"good"},"Sale","Web"]},
+       {d:[{v:"8844",c:"num"},{v:"Unknown",c:"key"},{v:"2026-03-12",c:"num"},{v:"-45.00",c:"num"},{v:"Refund",c:"good"},"Store"]}
+     ]},
+     note:{t:"The duplicate is gone, <b>CUST_TYP_CD 04</b> now reads as Small business, both date formats resolve to one, USD 245.50 became GBP 193.85 at the rate on the order date, and the negative amount was explicitly classified as a refund rather than silently dropped. The null segment became <b>Unknown</b> &mdash; visible, not hidden."}},
+    {k:"03", n:"Gold", meta:"Shaped for a specific question", tone:"var(--s5)",
+     body:"Aggregated to exactly the grain one question needs. A gold table is cheap to rebuild and should be treated as disposable &mdash; the value is in silver, which is why silver is the layer worth protecting.",
+     table:{cols:["order_date","channel","segment","orders","net_revenue_gbp"], rows:[
+       {d:[{v:"2026-03-12",c:"num"},"Store",{v:"Small business",c:"key"},{v:"1",c:"num"},{v:"1299.00",c:"num"}]},
+       {d:[{v:"2026-03-12",c:"num"},"Store",{v:"Unknown",c:"key"},{v:"1",c:"num"},{v:"-45.00",c:"num"}]},
+       {d:[{v:"2026-03-12",c:"num"},"Web",{v:"Consumer",c:"key"},{v:"1",c:"num"},{v:"89.99",c:"num"}]},
+       {d:[{v:"2026-03-12",c:"num"},"Web",{v:"Small business",c:"key"},{v:"1",c:"num"},{v:"193.85",c:"num"}]}
+     ]},
+     note:{t:"Net revenue here <b>includes</b> the refund. That is a definition, not a fact &mdash; and somebody has to own it, publish it and defend it. Which is exactly what the semantic layer in stage 07 exists to do."}}
+  ]
+},
+
+metadata:{
+  kind:"graph",
+  title:"What breaks if you change this?",
+  lede:"A fragment of Meridian's lineage. Select any node to see who owns it, how fresh it is, and precisely what fails downstream if somebody changes it.",
+  viewBox:"0 0 620 250",
+  nodes:[
+    {id:"pos", x:66, y:52, w:104, t:"pos_orders", s:"source", kind:"src"},
+    {id:"web", x:66, y:132, w:104, t:"web_orders", s:"source", kind:"src"},
+    {id:"crm", x:66, y:206, w:104, t:"crm_customers", s:"source", kind:"src"},
+    {id:"stg", x:236, y:92, w:104, t:"stg_orders", s:"staging", kind:"mid"},
+    {id:"dim", x:236, y:206, w:104, t:"dim_customer", s:"dimension", kind:"mid"},
+    {id:"fct", x:400, y:140, w:104, t:"fct_sales", s:"data product", kind:"mid"},
+    {id:"dash", x:556, y:52, w:104, t:"Exec dashboard", s:"consumer", kind:"out"},
+    {id:"churn", x:556, y:140, w:104, t:"Churn model", s:"consumer", kind:"out"},
+    {id:"fin", x:556, y:214, w:104, t:"Month-end pack", s:"consumer", kind:"out"}
+  ],
+  edges:[["pos","stg"],["web","stg"],["crm","dim"],["stg","fct"],["dim","fct"],["fct","dash"],["fct","churn"],["fct","fin"]],
+  detail:{
+    pos:{k:"Source table", t:"pos_orders", d:[
+      ["Owner","Retail Systems &mdash; Priya N. (system owner, not the data team)"],
+      ["Freshness","Every 15 minutes via change data capture"],
+      ["Contains","<code>pii.none</code> at row level; store and till identifiers only"],
+      ["If you change it","Renaming <code>AMT</code> here silently breaks stg_orders, then fct_sales, then all three consumers. Column-level lineage is what turns that from a Monday-morning outage into a pull-request comment."]
+    ]},
+    web:{k:"Source table", t:"web_orders", d:[
+      ["Owner","E-commerce Platform &mdash; Tom A."],
+      ["Freshness","Streaming, sub-minute"],
+      ["Contains","<code>pii.email</code>, <code>pii.address</code> &mdash; classified, so policy applies automatically"],
+      ["If you change it","Adding a column is safe. Changing the meaning of <code>order_status</code> is not: the churn model treats three of its values as churn signals."]
+    ]},
+    crm:{k:"Source table", t:"crm_customers", d:[
+      ["Owner","Customer Ops &mdash; Sara L."],
+      ["Freshness","Nightly full extract"],
+      ["Contains","<code>pii.email</code>, <code>pii.phone</code>, <code>pii.name</code>"],
+      ["If you change it","The segment codes here are the origin of every customer segment in the business. Adding a code without telling anyone means it silently lands in <b>Unknown</b> everywhere downstream."]
+    ]},
+    stg:{k:"Staging model", t:"stg_orders", d:[
+      ["Owner","Analytics Engineering"],
+      ["Freshness","Hourly, 12 minutes after the hour"],
+      ["Tests","<code>order_id</code> unique &amp; not null, <code>amount_gbp</code> not null, freshness under 90 min"],
+      ["If you change it","Two models and one data product depend on it. Change is allowed on any Tuesday with a passing test suite &mdash; that is the whole point of tests."]
+    ]},
+    dim:{k:"Dimension", t:"dim_customer", d:[
+      ["Owner","Analytics Engineering"],
+      ["Freshness","Nightly"],
+      ["Note","Slowly changing &mdash; keeps history, so a customer who moved segment last year still reports correctly for last year"],
+      ["If you change it","Rebuilding history here silently restates prior-year reports. This is the change that most often surprises a finance team."]
+    ]},
+    fct:{k:"Data product", t:"fct_sales", d:[
+      ["Owner","Data Products &mdash; named owner, on-call rota"],
+      ["Freshness","Hourly, SLA 90 minutes, measured and published"],
+      ["Contract","v2.1 &mdash; breaking changes require 30 days notice to consumers"],
+      ["If you change it","Three registered consumers, one of which is the month-end financial pack. Breaking changes here are a governance event, not an engineering decision."]
+    ]},
+    dash:{k:"Consumer", t:"Exec sales dashboard", d:[
+      ["Owner","Commercial Finance"],
+      ["Reads","fct_sales, through the semantic layer &mdash; never raw tables"],
+      ["Opened","Roughly 40 times a week, mostly on Monday"],
+      ["Why it matters","Usage telemetry like that last line is what tells you which assets deserve investment and which can be retired."]
+    ]},
+    churn:{k:"Consumer", t:"Churn model", d:[
+      ["Owner","Data Science"],
+      ["Reads","fct_sales plus a feature set derived from web_orders"],
+      ["Retrains","Weekly, with training-serving skew monitored"],
+      ["Why it matters","A model is a consumer like any other. It should appear in lineage, or an upstream change breaks it invisibly and nobody finds out until the predictions drift."]
+    ]},
+    fin:{k:"Consumer", t:"Month-end financial pack", d:[
+      ["Owner","Group Finance"],
+      ["Reads","fct_sales at the certified month-end snapshot"],
+      ["Sensitivity","Reported externally &mdash; restatement is a serious event"],
+      ["Why it matters","This is the consumer that turns lineage from a nice-to-have into a control. If you cannot prove where a reported number came from, you have a problem well beyond data engineering."]
+    ]}
+  },
+  hint:"Solid boxes are things you build. Dashed boxes are consumers &mdash; the people, models and processes that break when you change something upstream."
+},
+
+quality:{
+  kind:"switcher",
+  title:"Six ways data goes wrong",
+  lede:"Each dimension with a real failure from Meridian, the rule that catches it, and whether it belongs in a test or a monitor. The distinction matters: tests block a release, monitors page a human.",
+  tabKey:"Dimension",
+  options:[
+    {k:"Test", n:"Accuracy", meta:"Does it match reality?",
+     body:"Store 214 reported 1,204 units sold on Tuesday. The till system of record says 1,190. A store was re-mapped during a refit and fourteen sales landed against the wrong site.",
+     table:{cols:["Check","Value"], rows:[
+       {d:[{v:"Rule",c:"key"},"Daily unit totals must reconcile to the till system within 0.5%"]},
+       {d:[{v:"Found",c:"key"},{v:"1,204 vs 1,190 &mdash; 1.2% variance",c:"bad"}]},
+       {d:[{v:"Type",c:"key"},{v:"Test &mdash; deterministic, blocks publication",c:"good"}]},
+       {d:[{v:"Without it",c:"key"},"Regional performance reports are quietly wrong for as long as the refit mapping stays broken"]}
+     ]}},
+    {k:"Monitor", n:"Completeness", meta:"Is anything missing?",
+     body:"After a checkout release, 18% of web orders arrived with no delivery postcode. Nothing errored &mdash; the field simply stopped being sent, and every downstream job carried on happily.",
+     table:{cols:["Check","Value"], rows:[
+       {d:[{v:"Rule",c:"key"},"Null rate on <code>delivery_postcode</code> stays under 1%"]},
+       {d:[{v:"Found",c:"key"},{v:"18.3% null, against a 0.4% baseline",c:"bad"}]},
+       {d:[{v:"Type",c:"key"},{v:"Monitor &mdash; statistical, pages the owning team",c:"good"}]},
+       {d:[{v:"Without it",c:"key"},"Delivery cost forecasting degrades for weeks before anyone traces it back to a release"]}
+     ]}},
+    {k:"Test", n:"Consistency", meta:"Do systems agree?",
+     body:"Customer 55871 is Active in the CRM and Closed in billing. Both systems are internally correct; the business has two contradictory answers and no rule about which one wins.",
+     table:{cols:["Check","Value"], rows:[
+       {d:[{v:"Rule",c:"key"},"Customer status must agree across CRM and billing for the same <code>customer_id</code>"]},
+       {d:[{v:"Found",c:"key"},{v:"412 customers in disagreement",c:"bad"}]},
+       {d:[{v:"Type",c:"key"},{v:"Test, plus an owner empowered to declare the winner",c:"good"}]},
+       {d:[{v:"Without it",c:"key"},"Marketing contacts closed accounts; finance forecasts revenue from customers who left"]}
+     ]}},
+    {k:"Test", n:"Timeliness", meta:"Is it current enough?",
+     body:"The sales fact table last refreshed at 09:14 yesterday. The published SLA is hourly. Nobody noticed for a day and a half because the dashboard renders perfectly with stale data.",
+     table:{cols:["Check","Value"], rows:[
+       {d:[{v:"Rule",c:"key"},"<code>max(loaded_at)</code> is never more than 90 minutes old"]},
+       {d:[{v:"Found",c:"key"},{v:"31 hours stale, and still rendering without complaint",c:"bad"}]},
+       {d:[{v:"Type",c:"key"},{v:"Test &mdash; freshness is the single highest-value check you can run",c:"good"}]},
+       {d:[{v:"Without it",c:"key"},"Decisions are made on yesterday's numbers with today's confidence"]}
+     ]}},
+    {k:"Test", n:"Validity", meta:"Does it obey the rules?",
+     body:"An order dated 2027-03-12 &mdash; a year in the future &mdash; from a till whose clock was reset incorrectly after a power cut.",
+     table:{cols:["Check","Value"], rows:[
+       {d:[{v:"Rule",c:"key"},"<code>order_date</code> falls between 2015-01-01 and today"]},
+       {d:[{v:"Found",c:"key"},{v:"37 orders dated in the future",c:"bad"}]},
+       {d:[{v:"Type",c:"key"},{v:"Test &mdash; cheap, and catches a whole class of clock bugs",c:"good"}]},
+       {d:[{v:"Without it",c:"key"},"Future-dated revenue distorts every trend chart and every forecast baseline"]}
+     ]}},
+    {k:"Test", n:"Uniqueness", meta:"One row per real thing?",
+     body:"Order 8841 appears twice after a connector replayed from an old offset. Revenue for that day is overstated by exactly one large order &mdash; small enough not to look obviously wrong.",
+     table:{cols:["Check","Value"], rows:[
+       {d:[{v:"Rule",c:"key"},"<code>order_id</code> is unique and not null in the silver layer"]},
+       {d:[{v:"Found",c:"key"},{v:"1,806 duplicate order rows after replay",c:"bad"}]},
+       {d:[{v:"Type",c:"key"},{v:"Test &mdash; the first assertion to write on any table",c:"good"}]},
+       {d:[{v:"Without it",c:"key"},"Every count, sum and average is wrong by an amount nobody can predict"]}
+     ]}}
+  ],
+  note:"Do not chase uniform coverage. Rank datasets by the consequence of being wrong, then instrument the top tenth properly &mdash; freshness, volume, schema and the few business rules that matter. Broad, shallow alerting teaches people to ignore alarms, which is worse than no alarms at all."
+}
+
+};
+Object.assign(FIGURES, {
+
+governance:{
+  kind:"switcher",
+  title:"One table, four viewers",
+  lede:"Exactly the same query against exactly the same customer table. What comes back depends on who is asking, and why. Select a viewer.",
+  tabKey:"Who is asking",
+  options:[
+    {k:"Row filter", n:"Analyst, UK team", meta:"Purpose: regional performance analysis",
+     body:"Sees UK customers only &mdash; German rows are not hidden in the interface, they are never returned by the engine. Email is masked because analysis needs the customer to be <b>distinguishable</b>, not <b>contactable</b>.",
+     table:{cols:["customer_id","name","email","phone","region","lifetime_value"], rows:[
+       {d:[{v:"55871",c:"num"},"Amara Osei",{v:"a****@example.com",c:"mask"},{v:"+44 **** ***412",c:"mask"},"UK-North",{v:"4,180.00",c:"num"}]},
+       {d:[{v:"55873",c:"num"},"Priya Raman",{v:"p****@example.com",c:"mask"},{v:"+44 **** ***288",c:"mask"},"UK-South",{v:"890.00",c:"num"}]}
+     ]},
+     note:{t:"Policies applied: <b>row filter</b> on region matching the user's own region, and <b>dynamic masking</b> on email and phone. One rule, written once against tags, covers every table in the estate carrying <code>pii.email</code>."}},
+    {k:"Purpose", n:"Support agent", meta:"Purpose: handling ticket #48812",
+     body:"Sees one customer &mdash; the one they are actually helping &mdash; with full contact details, because contacting them is the entire job. Lifetime value is withheld: knowing it could influence how a complaint is handled, which the business has decided it should not.",
+     table:{cols:["customer_id","name","email","phone","region","lifetime_value"], rows:[
+       {d:[{v:"55871",c:"num"},"Amara Osei","a.osei@example.com","+44 7700 900412","UK-North",{v:"withheld",c:"mask"}]}
+     ]},
+     note:{t:"Policies applied: <b>purpose-bound access</b> scoped to an open ticket and expiring with it, plus column suppression on commercially sensitive fields. Access granted for a stated reason, with an expiry, is what most privacy regulation actually asks for."}},
+    {k:"Tokenised", n:"Marketing analyst", meta:"Purpose: campaign segmentation",
+     body:"Sees every region, because segmentation is a global exercise &mdash; but no identity at all. Contact fields are tokenised consistently, so the same customer is recognisable across datasets without ever being identifiable.",
+     table:{cols:["customer_id","name","email","phone","region","lifetime_value"], rows:[
+       {d:[{v:"55871",c:"num"},{v:"tok_9f21c",c:"mask"},{v:"tok_4a88e",c:"mask"},{v:"&mdash;",c:"mask"},"UK-North",{v:"High (£2.5k+)",c:"good"}]},
+       {d:[{v:"55872",c:"num"},{v:"tok_1b77d",c:"mask"},{v:"tok_66c02",c:"mask"},{v:"&mdash;",c:"mask"},"DE-West",{v:"High (£2.5k+)",c:"good"}]},
+       {d:[{v:"55873",c:"num"},{v:"tok_5e30a",c:"mask"},{v:"tok_c194f",c:"mask"},{v:"&mdash;",c:"mask"},"UK-South",{v:"Low (under £1k)",c:"good"}]}
+     ]},
+     note:{t:"Policies applied: <b>consistent tokenisation</b> and <b>generalisation</b> &mdash; lifetime value is bucketed rather than exact. Both preserve analytical usefulness while removing the ability to single anyone out."}},
+    {k:"Critical", n:"AI agent, acting for the support agent", meta:"Purpose: drafting a reply to ticket #48812",
+     body:"Returns precisely what the support agent would see. Not more, because the agent inherits the user's permissions rather than holding its own. This is the design decision most agent programmes get wrong, and it is very expensive to retro-fit.",
+     table:{cols:["customer_id","name","email","phone","region","lifetime_value"], rows:[
+       {d:[{v:"55871",c:"num"},"Amara Osei","a.osei@example.com","+44 7700 900412","UK-North",{v:"withheld",c:"mask"}]}
+     ]},
+     note:{t:"The failure mode to avoid: an agent running under a broad service account becomes a way around every control above. A user simply asks the agent, and the agent cheerfully returns data that user is not entitled to see. Identity must travel <b>through</b> the agent to the data layer.", bad:true}}
+  ],
+  note:"None of this is implemented in the dashboard, the application, or the agent. It is enforced by the engine, against tags on columns, so a new table is protected the moment it is classified &mdash; and an audit can prove afterwards exactly who saw what."
+},
+
+semantic:{
+  kind:"switcher",
+  title:"Why the same quarter has four different numbers",
+  lede:"A real and entirely ordinary situation: four teams at Meridian report Q3 net revenue. Every one of them is defensible. Follow the three tabs to see how a semantic layer ends the argument.",
+  tabKey:"Step",
+  options:[
+    {k:"Problem", n:"Four tools, four numbers", meta:"The Monday morning before the board meeting",
+     body:"Nobody has made a mistake. Each team encoded a slightly different, entirely reasonable interpretation into their own tool &mdash; and none of those interpretations is written down anywhere the others can see.",
+     table:{cols:["Reported by","Q3 net revenue","Why it differs"], rows:[
+       {d:[{v:"Exec dashboard",c:"key"},{v:"£4,182,900",c:"num"},"Excludes refunds and intercompany"]},
+       {d:[{v:"Finance workbook",c:"key"},{v:"£4,061,220",c:"num"},"Also excludes staff purchases"]},
+       {d:[{v:"Regional pack",c:"key"},{v:"£4,318,540",c:"num"},"Gross of discount, refunds included"]},
+       {cls:"bad", d:[{v:"Board deck",c:"key"},{v:"£4.2m",c:"num"},"Rounded from a figure nobody can now trace"]}
+     ]},
+     note:{t:"Four numbers, four defensible definitions, one very uncomfortable meeting &mdash; and an entire afternoon of senior time spent reconciling rather than deciding.", bad:true}},
+    {k:"Fix", n:"One definition, owned", meta:"Version-controlled, reviewed, certified",
+     body:"The calculation stops being something each tool re-implements and becomes an artefact with an owner, a version and a review history. Arguments now happen once, in a pull request, instead of every quarter in a meeting.",
+     spec:"<b>metric</b>: net_revenue\n  label:        Net revenue\n  <u>owner</u>:        Group Finance &mdash; M. Achebe\n  description:  Revenue recognised from external customers,\n                after refunds and discounts, excluding\n                intercompany and staff purchases.\n  calculation:  sum(fct_sales.amount_gbp)\n  filters:\n    - customer_type != <i>'intercompany'</i>\n    - customer_type != <i>'staff'</i>\n    - order_type in <i>('sale', 'refund')</i>\n  grain:        one row per order\n  dimensions:   [order_date, channel, segment, region, store]\n  <u>certified</u>:    2026-04-02\n  version:      2.1",
+     note:{t:"Note what is <b>not</b> here: any mention of a dashboard, a BI tool or a report. The definition is deliberately independent of who consumes it &mdash; that independence is the whole idea."}},
+    {k:"Result", n:"Everything asks the same question", meta:"Including the things that are not people",
+     body:"Every consumer routes through one definition and receives one number. Adding a new tool, or a new agent, does not add a new version of the truth.",
+     table:{cols:["Consumer","How it asks","Q3 net revenue"], rows:[
+       {d:[{v:"Power BI dashboard",c:"key"},"Semantic layer connector",{v:"£4,182,900",c:"good"}]},
+       {d:[{v:"Python notebook",c:"key"},"Same API",{v:"£4,182,900",c:"good"}]},
+       {d:[{v:"Pricing service",c:"key"},"GraphQL endpoint",{v:"£4,182,900",c:"good"}]},
+       {d:[{v:"AI agent",c:"key"},"Metric tool over MCP",{v:"£4,182,900",c:"good"}]}
+     ]},
+     note:{t:"The last row is the one that matters most from here on. Asked <i>what was net revenue in Q3</i>, an ungrounded model writes SQL against raw tables and returns something plausible and unverifiable. Pointed at a semantic layer, it stops authoring logic and starts requesting a defined metric &mdash; and returns the company's answer, with the company's rules, every time."}}
+  ],
+  note:"This is the highest-leverage single investment on the whole map for AI readiness. It is also the least technical: the hard part is not building the layer, it is getting finance, sales and operations to agree one definition and name an owner for it."
+},
+
+ontology:{
+  kind:"graph",
+  title:"The things Meridian deals in, and how they connect",
+  lede:"A fragment of an operational ontology. Select any entity to see its properties, its relationships, and &mdash; the part that makes it operational rather than decorative &mdash; the actions permitted on it.",
+  viewBox:"0 0 620 250",
+  nodes:[
+    {id:"supplier", x:66, y:48, w:100, t:"Supplier", s:"entity", kind:"mid"},
+    {id:"product", x:222, y:48, w:100, t:"Product", s:"entity", kind:"mid"},
+    {id:"order", x:390, y:48, w:100, t:"Order", s:"entity", kind:"mid"},
+    {id:"customer", x:550, y:48, w:100, t:"Customer", s:"entity", kind:"mid"},
+    {id:"shipment", x:222, y:150, w:100, t:"Shipment", s:"entity", kind:"mid"},
+    {id:"store", x:390, y:150, w:100, t:"Store", s:"entity", kind:"mid"},
+    {id:"region", x:550, y:150, w:100, t:"Region", s:"entity", kind:"mid"},
+    {id:"disruption", x:66, y:150, w:100, t:"Disruption", s:"event", kind:"out"}
+  ],
+  edges:[
+    ["supplier","product","supplies"],["product","order","appears in"],["order","customer","placed by"],
+    ["product","shipment","carried by"],["shipment","store","delivers to"],["store","region","sits in"],
+    ["disruption","shipment","delays"],["order","store","fulfilled from"]
+  ],
+  detail:{
+    supplier:{k:"Entity", t:"Supplier", d:[
+      ["Properties","<code>supplier_id</code>, legal name, tier, country, contract expiry, risk rating"],
+      ["Relationships","<b>supplies</b> &rarr; Product (many)"],
+      ["Actions","Suspend supplier &mdash; Procurement lead only, reversible, notifies affected stores"],
+      ["Why model it","Tier-2 suppliers are invisible in most systems. In a graph you can ask which finished products depend on a single upstream component, which is the question every supply shock raises."]
+    ]},
+    product:{k:"Entity", t:"Product", d:[
+      ["Properties","<code>sku</code>, description, category, unit cost, hazardous flag, lifecycle state"],
+      ["Relationships","<b>supplied by</b> &rarr; Supplier &middot; <b>appears in</b> &rarr; Order &middot; <b>carried by</b> &rarr; Shipment"],
+      ["Actions","Withdraw from sale &mdash; Category manager, requires reason code, cascades to every channel"],
+      ["Why model it","A withdrawal is not a database update. It has to reach the website, the tills, open orders and in-transit shipments &mdash; and the ontology is what knows all four are connected."]
+    ]},
+    order:{k:"Entity", t:"Order", d:[
+      ["Properties","<code>order_id</code>, placed_at, channel, promised_date, status, value"],
+      ["Relationships","<b>placed by</b> &rarr; Customer &middot; <b>contains</b> &rarr; Product &middot; <b>fulfilled from</b> &rarr; Store"],
+      ["Actions","Re-promise date &mdash; Service manager &middot; Cancel &amp; refund &mdash; two-person approval over £500"],
+      ["Why model it","Orders are where the customer's expectation is recorded. Almost every operational escalation is ultimately about a promise made here that something downstream is about to break."]
+    ]},
+    customer:{k:"Entity", t:"Customer", d:[
+      ["Properties","<code>customer_id</code>, segment, region, contact (classified <code>pii.*</code>), consent flags"],
+      ["Relationships","<b>places</b> &rarr; Order (many) &middot; <b>served by</b> &rarr; Region"],
+      ["Actions","Apply goodwill credit &mdash; Service manager, capped at £250 &middot; Erase (GDPR) &mdash; Privacy office only"],
+      ["Why model it","The erase action is the giveaway. It has to reach every connected entity, and only something that knows the relationships can execute it completely and prove that it did."]
+    ]},
+    shipment:{k:"Entity", t:"Shipment", d:[
+      ["Properties","<code>shipment_id</code>, carrier, dispatched_at, promised_at, status, consignment size"],
+      ["Relationships","<b>delivers to</b> &rarr; Store &middot; <b>carries</b> &rarr; Product &middot; <b>delayed by</b> &rarr; Disruption"],
+      ["Actions","Reroute &mdash; Logistics duty manager, reversible, fully logged &middot; Split consignment &mdash; Logistics &middot; Cancel &mdash; two-person approval"],
+      ["Why model it","The action list is exactly what separates an ontology from an entity-relationship diagram. An agent can do these things and nothing else, because nothing else is defined."]
+    ]},
+    store:{k:"Entity", t:"Store", d:[
+      ["Properties","<code>store_id</code>, format, opening hours, capacity, manager, <code>region_id</code>"],
+      ["Relationships","<b>sits in</b> &rarr; Region &middot; <b>receives</b> &rarr; Shipment &middot; <b>fulfils</b> &rarr; Order"],
+      ["Actions","Flag capacity constraint &mdash; Store manager, expires after 48 hours automatically"],
+      ["Why model it","The auto-expiry matters. Operational state that never expires is how ontologies rot into an unreliable picture of a business that has since moved on."]
+    ]},
+    region:{k:"Entity", t:"Region", d:[
+      ["Properties","<code>region_id</code>, name, country, data residency zone, operating calendar"],
+      ["Relationships","<b>contains</b> &rarr; Store (many)"],
+      ["Actions","None directly &mdash; a region is a structural entity, not an operational one"],
+      ["Why model it","Residency lives here. Because the graph knows which customers sit in which region, a policy written once at region level correctly governs everything connected to it."]
+    ]},
+    disruption:{k:"Event", t:"Disruption", d:[
+      ["Properties","<code>event_id</code>, type, severity, started_at, expected_clear_at, source"],
+      ["Relationships","<b>delays</b> &rarr; Shipment (many)"],
+      ["The question it answers","<b>Which customers are affected by the Leeds depot outage?</b> Disruption &rarr; Shipment &rarr; Store &rarr; Order &rarr; Customer &mdash; four hops across five entity types, answered in milliseconds."],
+      ["Why model it","In a table world that question is a bespoke four-way join, written from scratch by whoever is on shift, differently each time. In a graph it is one traversal over relationships that were stored once &mdash; and it returns the same answer whoever asks."]
+    ]}
+  },
+  hint:"Solid boxes are entities &mdash; the durable things the business deals in. The dashed box is an event: something that happens to them. Follow Disruption to see the multi-hop question that justifies the whole approach."
+},
+
+serving:{
+  kind:"switcher",
+  title:"Match the channel to the decision",
+  lede:"The same governed data, delivered five different ways. Getting this wrong is the most common reason a technically sound data platform produces no visible value.",
+  tabKey:"Consumer",
+  options:[
+    {k:"Explore", n:"Analyst", meta:"Investigating why the North region dipped",
+     body:"Wants freedom, breadth and history &mdash; and will be actively slowed down by a curated dashboard. Give them governed raw access and a semantic layer, not a locked-down report.",
+     table:{cols:["Aspect","What is right"], rows:[
+       {d:[{v:"Channel",c:"key"},"Notebook or SQL client, plus the semantic layer for agreed metrics"]},
+       {d:[{v:"Latency",c:"key"},"Yesterday is usually fine"]},
+       {d:[{v:"Format",c:"key"},"Wide tables and full history"]},
+       {d:[{v:"Governed by",c:"key"},"Row and column policy on the underlying tables"]}
+     ]}},
+    {k:"Monitor", n:"Store manager", meta:"Running a shift in a shop",
+     body:"Has ninety seconds between tasks and will never open a BI portal. The data has to arrive inside the tool they already have open, answering one question, with an obvious next action.",
+     table:{cols:["Aspect","What is right"], rows:[
+       {d:[{v:"Channel",c:"key"},"Push into the existing store app &mdash; not a separate dashboard"]},
+       {d:[{v:"Latency",c:"key"},"Hourly"]},
+       {d:[{v:"Format",c:"key"},"Three numbers and one recommended action"]},
+       {d:[{v:"Governed by",c:"key"},"Store-scoped row filter, applied automatically"]}
+     ]}},
+    {k:"Real time", n:"Web checkout", meta:"Answering a delivery promise in-page",
+     body:"An application, not a person. It needs a fast, contractual API &mdash; and it needs to fail gracefully, because a checkout that hangs waiting for a data platform is worse than one that quietly offers a conservative promise.",
+     table:{cols:["Aspect","What is right"], rows:[
+       {d:[{v:"Channel",c:"key"},"Low-latency API with a published contract"]},
+       {d:[{v:"Latency",c:"key"},{v:"Under 200 ms, or fall back to a safe default",c:"bad"}]},
+       {d:[{v:"Format",c:"key"},"One JSON response, one decision"]},
+       {d:[{v:"Governed by",c:"key"},"Service identity and rate limit, not user permissions"]}
+     ]}},
+    {k:"ML", n:"Churn model", meta:"Scoring customers weekly",
+     body:"Needs the features used in training to be computed identically at serving time. Where that guarantee is absent, models degrade silently &mdash; the failure is invisible in every dashboard you own.",
+     table:{cols:["Aspect","What is right"], rows:[
+       {d:[{v:"Channel",c:"key"},"Feature store, or a rigorously versioned feature table"]},
+       {d:[{v:"Latency",c:"key"},"Batch weekly for training; seconds if scoring live"]},
+       {d:[{v:"Format",c:"key"},"Point-in-time correct feature vectors"]},
+       {d:[{v:"Governed by",c:"key"},"Lineage from features back to source, for model audit"]}
+     ]}},
+    {k:"Agent", n:"AI agent", meta:"Answering questions and taking action",
+     body:"Reads far more than any human, far faster, and needs machine-readable interfaces rather than visual ones. If your serving layer is dashboards alone, agents will bypass it and query raw tables &mdash; which takes your governance out of the path entirely.",
+     table:{cols:["Aspect","What is right"], rows:[
+       {d:[{v:"Channel",c:"key"},"Typed tools over MCP: metric queries, entity lookups, permitted actions"]},
+       {d:[{v:"Latency",c:"key"},"Seconds, with cost per call monitored"]},
+       {d:[{v:"Format",c:"key"},"Structured responses with provenance attached"]},
+       {d:[{v:"Governed by",c:"key"},{v:"The requesting user's own permissions, propagated through",c:"good"}]}
+     ]}}
+  ],
+  note:"Measure what is actually opened. Most enterprises are carrying hundreds of dashboards of which a handful get used &mdash; every one of the rest is a maintenance liability and another chance for somebody to quote a number nobody stands behind."
+},
+
+agents:{
+  kind:"switcher",
+  title:"Four questions, four different retrieval routes",
+  lede:"The single most common cause of unreliable enterprise AI is sending every question down the same pipe. Select a question to see which route is correct, and what breaks if you choose wrong.",
+  tabKey:"Question type",
+  options:[
+    {k:"Numeric", n:"What was net revenue last quarter?", meta:"A number that must be exactly right",
+     body:"There is one correct answer and it is computable. The agent should not be authoring logic here at all.",
+     table:{cols:["","Route"], rows:[
+       {d:[{v:"Correct route",c:"key"},{v:"Structured query against the semantic layer &mdash; request the defined metric",c:"good"}]},
+       {d:[{v:"Wrong route",c:"key"},{v:"Vector search over reports. Returns a passage containing a number from some quarter, with no arithmetic guarantee",c:"bad"}]},
+       {d:[{v:"Requires",c:"key"},"Stage 07 &mdash; a semantic layer, exposed as a typed tool"]},
+       {d:[{v:"Failure if skipped",c:"key"},"A confident, plausible, unverifiable number in a board pack"]}
+     ]}},
+    {k:"Document", n:"What does our returns policy say about damaged goods?", meta:"An answer that lives in prose",
+     body:"The answer genuinely is text, written by people, and the useful response quotes it accurately with a citation.",
+     table:{cols:["","Route"], rows:[
+       {d:[{v:"Correct route",c:"key"},{v:"Vector retrieval over policy documents, answer grounded in retrieved passages with citations",c:"good"}]},
+       {d:[{v:"Wrong route",c:"key"},{v:"Ask the model from memory. It will produce a fluent policy that is not yours",c:"bad"}]},
+       {d:[{v:"Requires",c:"key"},"A governed document corpus with version and effective-date metadata"]},
+       {d:[{v:"Failure if skipped",c:"key"},"Staff act on a policy the company never wrote"]}
+     ]}},
+    {k:"Multi-hop", n:"Which customers are affected by the Leeds depot outage?", meta:"A question about relationships",
+     body:"Nothing in this question is a keyword match or an aggregate. It is a traversal: disruption, to shipments, to stores, to orders, to customers.",
+     table:{cols:["","Route"], rows:[
+       {d:[{v:"Correct route",c:"key"},{v:"Graph traversal over the ontology &mdash; four hops, with provenance for each",c:"good"}]},
+       {d:[{v:"Wrong route",c:"key"},{v:"Vector search. Finds documents mentioning Leeds and outages, and cannot enumerate a single customer",c:"bad"}]},
+       {d:[{v:"Requires",c:"key"},"Stage 08 &mdash; a knowledge graph with resolved entities"]},
+       {d:[{v:"Failure if skipped",c:"key"},"A plausible narrative instead of an actionable list, produced under time pressure"]}
+     ]}},
+    {k:"Hybrid", n:"Summarise complaints about the X200 and quantify them", meta:"Both prose and arithmetic",
+     body:"Two questions wearing one coat. Production systems almost always end up here, and the discipline is to route each half correctly rather than hoping one method covers both.",
+     table:{cols:["","Route"], rows:[
+       {d:[{v:"Correct route",c:"key"},{v:"Graph or filters to scope, vectors to summarise the free text, structured query for the counts",c:"good"}]},
+       {d:[{v:"Wrong route",c:"key"},{v:"Retrieve 50 complaint documents and ask the model to count. Models are poor at counting and will not tell you so",c:"bad"}]},
+       {d:[{v:"Requires",c:"key"},"All three routes available as separate, typed tools"]},
+       {d:[{v:"Failure if skipped",c:"key"},"A well-written summary attached to a fabricated number &mdash; the worst of both"]}
+     ]}}
+  ],
+  note:"The pattern underneath: never let a language model do arithmetic it could instead request, and never let it guess a relationship it could instead traverse. Its job is to understand the question and choose the tool &mdash; not to be the database."
+},
+
+operating:{
+  kind:"switcher",
+  title:"Three ways to organise, and what each costs",
+  lede:"Architecture decays into whatever the organisation chart permits. These are the three viable shapes &mdash; select one to see what it is good at and what it quietly charges you.",
+  tabKey:"Model",
+  options:[
+    {k:"Small", n:"Central team", meta:"One team owns everything",
+     bars:[
+       {l:"Speed at scale", h:"higher = faster", v:2, t:"The queue grows faster than the team"},
+       {l:"Consistency", h:"higher = more uniform", v:5, t:"One team, one set of standards"},
+       {l:"Domain fit", h:"higher = closer to the business", v:2, t:"Requirements arrive second-hand"},
+       {l:"Coordination overhead", h:"higher = more costly", v:1, t:"Everybody is in one room"}
+     ],
+     body:"Efficient, consistent and easy to govern &mdash; right up to the point where demand exceeds capacity. Then it becomes a queue, and the business quietly routes around it with spreadsheets and shadow tooling nobody governs.",
+     table:{cols:["Who owns","What"], rows:[
+       {d:[{v:"Central data team",c:"key"},"Platform, pipelines, models, dashboards, definitions &mdash; all of it"]},
+       {d:[{v:"Business",c:"key"},"Raising requests and waiting"]},
+       {d:[{v:"Breaks when",c:"key"},{v:"Roughly 50 data staff, or when the backlog passes a quarter",c:"bad"}]}
+     ]}},
+    {k:"Default", n:"Hub and spoke", meta:"Central platform, embedded analysts",
+     bars:[
+       {l:"Speed at scale", h:"higher = faster", v:4, t:"Domains move without waiting"},
+       {l:"Consistency", h:"higher = more uniform", v:3, t:"Holds if standards are actively stewarded"},
+       {l:"Domain fit", h:"higher = closer to the business", v:4, t:"Analysts sit inside the business"},
+       {l:"Coordination overhead", h:"higher = more costly", v:3, t:"Dual reporting lines need managing"}
+     ],
+     body:"The pragmatic answer for most large organisations. A central team owns the paved road; analysts and engineers embedded in domains drive on it. It works as long as somebody is genuinely accountable for the standards, rather than merely publishing them.",
+     table:{cols:["Who owns","What"], rows:[
+       {d:[{v:"Platform team",c:"key"},"Infrastructure, tooling, standards, the paved road, shared services"]},
+       {d:[{v:"Embedded analysts",c:"key"},"Domain models, dashboards, domain-specific logic"]},
+       {d:[{v:"Shared council",c:"key"},"Metric definitions, classification, breaking-change process"]}
+     ]}},
+    {k:"Large", n:"Data mesh", meta:"Domains own data as products",
+     bars:[
+       {l:"Speed at scale", h:"higher = faster", v:5, t:"No central bottleneck at all"},
+       {l:"Consistency", h:"higher = more uniform", v:2, t:"Only as good as the standards you enforce"},
+       {l:"Domain fit", h:"higher = closer to the business", v:5, t:"Owned by the people who know the data"},
+       {l:"Coordination overhead", h:"higher = more costly", v:5, t:"Federated governance is a real, funded job"}
+     ],
+     body:"Scales past any central team's capacity and puts ownership where the domain knowledge already lives. It also demands genuine engineering capability inside every domain &mdash; which most enterprises do not have and cannot hire quickly. Adopted as vocabulary rather than as an operating change, it simply produces fragmentation.",
+     table:{cols:["Who owns","What"], rows:[
+       {d:[{v:"Each domain",c:"key"},"Its own data products end to end, including quality and support"]},
+       {d:[{v:"Platform team",c:"key"},"Self-service infrastructure that makes doing it properly the easy path"]},
+       {d:[{v:"Federated governance",c:"key"},{v:"Global standards agreed across domains &mdash; needs real teeth",c:"bad"}]}
+     ]}}
+  ],
+  note:"Two rules survive every reorganisation. Fund the platform centrally as infrastructure, and fund data products from the domains that benefit &mdash; blending the two is the most common reason programmes stall in year two, with the central budget exhausted building capability nobody committed to using."
+}
+
+});
+/* =================== what great looks like ===================
+   One worked example per stage, same fictional company throughout:
+   Meridian Retail. Every artefact is the kind of thing you could
+   copy, adapt and put into review on Monday.
+   ============================================================ */
+const GREAT = {
+
+purpose:{
+  scene:"Meridian stopped accepting requests for datasets. Every request now has to name a decision, a decision-maker and a cadence &mdash; and if it cannot, it is not refused, it is <b>parked until it can</b>. Within two quarters the backlog fell by a third, because roughly that proportion of requests turned out to be curiosity rather than decisions. The eleven datasets that survived became registered data products with named owners in the business, not the data team.",
+  artefacts:[{lab:"Data product definition &mdash; the whole thing fits on one screen", kind:"spec",
+   body:"<b>data_product</b>: customer_retention_profile\n  <u>purpose</u>:        Decide which customers the retention team calls\n                  each Monday morning.\n  <u>owner</u>:          Head of Retention (business) &mdash; D. Okonjo\n  technical_owner: Analytics Engineering\n  consumers:      [retention_call_list, churn_model, service_dashboard]\n  <b>contract</b>:\n    grain:        one row per customer\n    refresh:      weekly, Sundays by 23:00\n    freshness_sla: 36 hours\n    quality:\n      - customer_id unique and not null\n      - contact_phone valid format, null rate under <i>2%</i>\n      - churn_score between <i>0</i> and <i>1</i>\n      - row count within <i>10%</i> of trailing 4-week mean\n    breaking_change_notice: <i>30 days</i>\n  <b>review</b>:\n    usage_last_90d: 2,140 queries &middot; 3 registered consumers\n    cost_last_90d:  £412\n    retire_when:    retention programme ends or usage falls below\n                    50 queries per month for two consecutive months"}],
+  signs:["Somebody outside the data team is named as owner, and knows they are.","There is a written condition under which the product gets deleted &mdash; and things actually do get deleted.","Cost and usage sit next to each other, so the value conversation is possible at all."]
+},
+
+ingest:{
+  scene:"Meridian's team can answer, without looking anything up, how every source arrives and how fresh it is &mdash; because it is declared in one register rather than living across forty schedules. New sources onboard in days on a paved path, and the pattern chosen for each is a deliberate decision recorded against the decision it serves, not a habit.",
+  artefacts:[{lab:"Source register &mdash; the whole ingestion estate on one page", kind:"table",
+   cols:["Source","Pattern","Freshness","Source owner","Why this pattern"],
+   rows:[
+     {d:[{v:"POS tills",c:"key"},{v:"CDC",c:"good"},"15 min","Retail Systems","Store ops decisions cannot wait for nightly"],},
+     {d:[{v:"E-commerce",c:"key"},{v:"Events",c:"good"},"Sub-minute","E-comm Platform","App already publishes order events"]},
+     {d:[{v:"CRM",c:"key"},"Full extract","Nightly","Customer Ops","Small table, nightly is genuinely enough"]},
+     {d:[{v:"Supplier EDI",c:"key"},"Incremental","4 hourly","Procurement","Vendor provides a reliable modified timestamp"]},
+     {d:[{v:"Product catalogue",c:"key"},"Full extract","Nightly","Merchandising","40k rows &mdash; simplicity beats cleverness"]}
+   ]}],
+  signs:["Every row has a named owner in the <b>source</b> system, not just in the data team.","The last column exists at all &mdash; each pattern was chosen for a reason someone wrote down.","Raw data lands immutably, so any load can be replayed rather than investigated."]
+},
+
+storage:{
+  scene:"One physical copy of each dataset, in an open table format, governed by a catalog and queried by several engines. Meridian's finance team runs SQL, the data science team runs Python and a partner reads a shared table directly &mdash; none of which requires a copy. When the compute contract came up for renewal, the negotiation was real, because the data would have stayed exactly where it was.",
+  artefacts:[{lab:"Table properties &mdash; boring, explicit, and the reason it stays fast", kind:"spec",
+   body:"<b>catalog</b>: meridian_prod\n  <b>schema</b>: silver\n    <b>table</b>: orders\n      format:         <u>Delta</u> (Iceberg-readable)\n      partitioned_by: order_date\n      clustered_by:   [store_id]\n      row_count:      <i>1.4bn</i>\n      time_travel:    <u>30 days</u>\n      optimise:       nightly compaction, target file <i>256 MB</i>\n      retention:      7 years (regulatory)\n      classification: contains <i>pii.none</i> &mdash; identifiers only\n      owner:          Analytics Engineering\n      access:         read &mdash; role:analyst_all\n                      write &mdash; service:etl_prod only\n\n  <i># Storage tiering</i>\n  bronze/  raw, immutable, archived to cold after <i>90 days</i>\n  silver/  cleaned and conformed &mdash; the layer worth protecting\n  gold/    aggregates, rebuildable, treated as disposable"}],
+  signs:["Compaction is scheduled and monitored &mdash; nobody is fighting millions of tiny files.","Time travel is on, so <i>what did this look like last Tuesday</i> is a query, not a restore.","Bronze is archived rather than deleted, so a regulator's question about 2021 has an answer."]
+},
+
+transform:{
+  scene:"Business logic at Meridian lives in one reviewed place. A change to how a refund is treated arrives as a pull request, runs against a test suite, shows its downstream impact automatically, and is approved by the person who owns the definition. The word that describes the deployment is <b>uneventful</b>, which is the highest compliment a data platform can be paid.",
+  artefacts:[{lab:"Model definition with tests &mdash; the tests are the interesting part", kind:"spec",
+   body:"<b>model</b>: silver.orders\n  description: One row per confirmed order, currency-converted,\n               de-duplicated, refunds classified explicitly.\n  owner:       analytics-engineering\n  materialised: incremental\n  unique_key:  order_id\n  <b>tests</b>:\n    order_id:        [<u>unique</u>, <u>not_null</u>]\n    customer_segment: accepted_values:\n                       [<i>Consumer, Small business, Enterprise, Unknown</i>]\n    amount_gbp:      [not_null]\n    order_type:      accepted_values: [<i>Sale, Refund</i>]\n    order_date:      dbt_utils.expression_is_true:\n                       <i>'order_date &lt;= current_date'</i>\n    <u>freshness</u>:       warn_after: 90 min &middot; error_after: 4 hours\n  <b>relationships</b>:\n    customer_id &rarr; silver.customers.customer_id\n\n  <i># CI on every pull request</i>\n  <i># 1. build changed models and everything downstream</i>\n  <i># 2. run all tests &mdash; a failure blocks the merge</i>\n  <i># 3. post the affected-consumer list into the PR</i>"}],
+  signs:["A failing test blocks a merge, not a dashboard.","The pull request tells you which consumers are affected before anyone approves it.","Reprocessing a month is a command, not an engineer's evening."]
+},
+
+metadata:{
+  scene:"Ask anyone at Meridian where a number comes from and they open the catalog, not a colleague. Every asset carries an owner, a description written in business language, a classification and automatic column-level lineage. The catalog is not a website people are told to visit &mdash; it drives access policy, quality alerts and what the AI assistant is allowed to retrieve, which is why it stays current.",
+  artefacts:[{lab:"Catalog entry &mdash; note how much of it is generated rather than typed", kind:"spec",
+   body:"<b>asset</b>: meridian_prod.gold.fct_sales\n  business_name:  Sales fact\n  description:    Confirmed sales and refunds by order, store and\n                  channel. The source for all revenue reporting.\n  <u>owner</u>:          Data Products &mdash; R. Iyer &middot; on-call rota attached\n  steward:        Commercial Finance &mdash; M. Achebe\n  classification: <i>internal</i> &middot; no direct identifiers\n  certified:      <u>yes</u> &mdash; renewed quarterly\n\n  <i># generated automatically from execution</i>\n  upstream:       stg_orders, dim_customer, dim_store\n  downstream:     3 dashboards, 1 model, 1 regulatory pack\n  column_lineage: amount_gbp &larr; stg_orders.amount_gbp\n                              &larr; pos_orders.AMT\n  last_refresh:   2026-08-23 14:12 &middot; <u>on time</u>\n  queries_90d:    18,402 &middot; top consumer: exec_sales_dashboard\n  cost_90d:       £1,840"}],
+  signs:["Lineage is captured from what actually ran, not from a diagram someone drew.","Usage and cost are attached, so retiring unused assets is an easy conversation.","A tag applied here changes real access policy somewhere else &mdash; the catalog is load-bearing."]
+},
+
+quality:{
+  scene:"Meridian publishes the quality of its data products to the people who consume them, the way a service publishes uptime. Consumers can see, before they use a dataset, how it has behaved for the last 30 days. When something breaks the pipeline stops rather than publishing, and consumers keep yesterday's known-good data with a banner explaining why &mdash; because stale-and-labelled beats fresh-and-wrong nearly every time.",
+  artefacts:[{lab:"Quality scorecard, published to consumers &mdash; not kept in the data team", kind:"table",
+   cols:["Data product","Freshness SLA","30-day met","Tests","Open incidents"],
+   rows:[
+     {d:[{v:"fct_sales",c:"key"},"90 min",{v:"99.4%",c:"good"},{v:"41 passing",c:"good"},{v:"0",c:"good"}]},
+     {d:[{v:"customer_retention_profile",c:"key"},"36 hours",{v:"100%",c:"good"},{v:"18 passing",c:"good"},{v:"0",c:"good"}]},
+     {d:[{v:"inventory_position",c:"key"},"5 min",{v:"97.1%",c:"bad"},{v:"22 passing",c:"good"},{v:"1 &mdash; carrier feed latency",c:"bad"}]},
+     {d:[{v:"supplier_risk",c:"key"},"Daily",{v:"99.8%",c:"good"},{v:"9 passing",c:"good"},{v:"0",c:"good"}]}
+   ]}],
+  signs:["Consumers can see quality <b>before</b> they trust a number, without asking anyone.","A critical test failure stops publication &mdash; the line stops rather than shipping defects.","The open incident is visible to everyone, which is what makes the other rows believable."]
+},
+
+governance:{
+  scene:"Meridian writes access policy once, against classification tags, and the platform enforces it everywhere. A new table containing an email column is protected the moment it is classified &mdash; nobody has to remember. Access requests that used to take three weeks are now granted in minutes because the rules are explicit, and the quarterly audit is a report that already exists rather than a project.",
+  artefacts:[{lab:"Policy as code &mdash; roughly twenty lines covering the entire estate", kind:"spec",
+   body:"<b>policy</b>: mask_customer_contact\n  applies_to:  any column tagged <u>pii.email</u>, <u>pii.phone</u>\n  <b>rules</b>:\n    - role: support_agent\n      when:   open_ticket_for(customer_id)  <i># purpose-bound</i>\n      effect: <u>allow_full</u> &middot; expires with ticket\n    - role: analyst\n      effect: <u>mask</u> (first character + domain)\n    - role: marketing\n      effect: <u>tokenise</u> (consistent across datasets)\n    - default:\n      effect: <u>deny</u>\n\n<b>policy</b>: regional_row_filter\n  applies_to:  any table with column <u>region_id</u>\n  rule:        region_id in user.permitted_regions\n  exempt:      role:group_finance  <i># with standing approval</i>\n\n<b>policy</b>: agent_identity\n  rule:        agents act <u>on behalf of</u> the requesting user.\n               No agent holds standing entitlements of its own.\n  audit:       every agent call logged with user, purpose, rows returned"}],
+  signs:["A new table is protected by classification, not by somebody remembering to secure it.","Access is granted for a stated purpose and expires by itself.","The agent rule was written before the first agent shipped, not after the first audit finding."]
+},
+
+semantic:{
+  scene:"Meridian has 34 certified metrics. Each has an owner, a version and a review date, and every consumer &mdash; dashboards, notebooks, the pricing service, the AI assistant &mdash; goes through them. When someone proposes changing how net revenue treats staff purchases, it is a pull request with a named approver and a visible list of everything affected. The quarterly reconciliation meeting no longer exists.",
+  artefacts:[{lab:"Metric catalogue &mdash; governed definitions, treated like a product", kind:"table",
+   cols:["Metric","Owner","Version","Certified","Consumers"],
+   rows:[
+     {d:[{v:"net_revenue",c:"key"},"Group Finance",{v:"2.1",c:"num"},{v:"2026-04-02",c:"good"},{v:"14",c:"num"}]},
+     {d:[{v:"active_customer",c:"key"},"Commercial",{v:"3.0",c:"num"},{v:"2026-06-11",c:"good"},{v:"9",c:"num"}]},
+     {d:[{v:"gross_margin_pct",c:"key"},"Group Finance",{v:"1.4",c:"num"},{v:"2026-04-02",c:"good"},{v:"11",c:"num"}]},
+     {d:[{v:"on_time_delivery",c:"key"},"Logistics",{v:"2.0",c:"num"},{v:"2026-07-30",c:"good"},{v:"6",c:"num"}]},
+     {d:[{v:"basket_size",c:"key"},"E-commerce",{v:"1.1",c:"num"},{v:"2025-11-04",c:"bad"},{v:"3",c:"num"}]}
+   ]}],
+  signs:["Every metric has a human owner who would be called if it were wrong.","The stale certification on the last row is <b>visible</b> &mdash; drift is detectable rather than silent.","Adding a new BI tool does not add a new version of the truth."]
+},
+
+ontology:{
+  scene:"Meridian modelled eight entities, not eighty &mdash; the ones a specific operational decision needed. Because the model carries permitted actions, the storm-response process now runs through it: a duty manager sees affected shipments, reroutes them, and every action is captured against the entity it affected. The same model is what lets an agent answer <i>which customers are affected</i> without anybody writing a four-way join.",
+  artefacts:[{lab:"Object type with actions &mdash; the actions are what make it operational", kind:"spec",
+   body:"<b>object_type</b>: Shipment\n  properties:\n    shipment_id:   string, <u>primary key</u>\n    carrier:       enum [DPD, Evri, InHouse]\n    dispatched_at: timestamp\n    promised_at:   timestamp\n    status:        enum [Planned, InTransit, Delayed, Delivered]\n  <b>relationships</b>:\n    delivers_to &rarr;  Store      (many-to-one)\n    carries     &rarr;  Product    (many-to-many)\n    delayed_by  &rarr;  Disruption (many-to-many)\n  <b>constraints</b>:\n    - promised_at &gt; dispatched_at\n    - status Delivered requires a delivery scan\n  <b>actions</b>:\n    <u>reroute</u>(new_store_id):\n      permitted:  role:logistics_duty_manager\n      validates:  target store has capacity\n      reversible: yes &middot; logged with actor, time and reason\n    <u>split_consignment</u>(items):\n      permitted:  role:logistics\n    <u>cancel</u>():\n      permitted:  <i>two-person approval, value &gt; £500</i>\n      reversible: no"}],
+  signs:["Actions carry permissions, validation and reversibility &mdash; an agent can do these things and nothing else.","Entity resolution was budgeted as real work, so identifiers actually reconcile across systems.","It started with one decision and eight entities, not an enterprise-wide modelling programme."]
+},
+
+serving:{
+  scene:"Meridian retired 180 of its 240 dashboards after measuring what was actually opened. What replaced them was smaller and closer to the work: the churn score appears inside the CRM record the agent already has open, and the delivery promise is an API the checkout calls. Adoption is measured per asset, and anything nobody opens for two months gets a deprecation notice.",
+  artefacts:[{lab:"Consumption register &mdash; measured, and acted on", kind:"table",
+   cols:["Asset","Channel","Weekly users","Decision it drives","Status"],
+   rows:[
+     {d:[{v:"Churn score in CRM",c:"key"},"Reverse ETL",{v:"210",c:"num"},"Who to call, seen in context",{v:"Keep",c:"good"}]},
+     {d:[{v:"Delivery promise API",c:"key"},"REST",{v:"n/a &mdash; 2.1m calls",c:"num"},"What the checkout promises",{v:"Keep",c:"good"}]},
+     {d:[{v:"Store daily brief",c:"key"},"Store app push",{v:"398",c:"num"},"Shift priorities",{v:"Keep",c:"good"}]},
+     {d:[{v:"Exec sales dashboard",c:"key"},"Power BI",{v:"22",c:"num"},"Weekly trading review",{v:"Keep",c:"good"}]},
+     {d:[{v:"Regional margin v3",c:"key"},"Power BI",{v:"1",c:"num"},"Superseded by the above",{v:"Deprecate",c:"bad"}]}
+   ]}],
+  signs:["The highest-value asset is not a dashboard &mdash; it is a number inside a tool people already use.","Usage is measured per asset, so retirement is evidence-based rather than political.","Something is on the deprecation list. A register with nothing being retired is not being used."]
+},
+
+agents:{
+  scene:"Meridian's service assistant answers questions and drafts replies. It acts as the requesting user, queries metrics through the semantic layer rather than writing SQL, traverses the ontology for relationship questions, and can take exactly four actions &mdash; three reversible, one requiring approval. Every change to prompt, model or index runs against a maintained evaluation set before it ships. It has been wrong; it has not yet been wrong in a way nobody detected.",
+  artefacts:[{lab:"Agent manifest &mdash; what it may read, what it may do, how it is judged", kind:"spec",
+   body:"<b>agent</b>: service_assistant\n  identity:  <u>acts as the requesting user</u> &mdash; no standing entitlements\n  <b>tools</b>:\n    metric_query(metric, dimensions, filters)   <i># semantic layer</i>\n    entity_lookup(type, id)                     <i># ontology</i>\n    graph_traverse(from, relationship, depth)   <i># max depth 5</i>\n    document_search(query, corpus)              <i># policies only</i>\n  <b>actions</b>:\n    draft_reply()          autonomous &middot; reversible\n    apply_goodwill(&lt;=£50)  autonomous &middot; reversible &middot; rate limit 20/day\n    re_promise_date()      autonomous &middot; reversible &middot; notifies customer\n    issue_refund()         <u>requires human approval</u> &middot; not reversible\n  <b>evaluation</b>:\n    set:       412 questions with known-good answers\n    runs_on:   every prompt, model or index change\n    gates:     accuracy &ge; <i>94%</i> &middot; unsupported-claim rate &le; <i>0.5%</i>\n               p95 latency &le; <i>6s</i> &middot; cost per resolution &le; <i>£0.08</i>\n  <b>audit</b>:  every call logged &mdash; user, purpose, tools used,\n           rows returned, action taken"}],
+  signs:["The irreversible action is the one that needs a human. That line was drawn before launch.","There is a number for how often it is wrong, and it is tracked over time.","Retrieval routes to the semantic layer and the ontology &mdash; the agent is not the database."]
+},
+
+operating:{
+  scene:"Meridian funds its platform centrally and its data products from the domains that benefit. Every workload is tagged to a team, spend is published weekly, and one named person owns the largest line. When cloud spend rose 40% in a quarter, it took an afternoon rather than a month to find that a single unpartitioned job was doing full scans hourly &mdash; and the team that owned it fixed it themselves, because they could see it.",
+  artefacts:[{lab:"Quarterly operating review &mdash; one page, and nobody argues about the numbers", kind:"table",
+   cols:["Domain","Data products","Spend (qtr)","Cost per 1k queries","Owner"],
+   rows:[
+     {d:[{v:"Retail ops",c:"key"},{v:"4",c:"num"},{v:"£18,200",c:"num"},{v:"£0.41",c:"good"},"S. Devi"]},
+     {d:[{v:"E-commerce",c:"key"},{v:"6",c:"num"},{v:"£31,900",c:"num"},{v:"£0.38",c:"good"},"T. Adeyemi"]},
+     {d:[{v:"Supply chain",c:"key"},{v:"3",c:"num"},{v:"£27,400",c:"num"},{v:"£2.90",c:"bad"},"J. Marsh"]},
+     {d:[{v:"Finance",c:"key"},{v:"2",c:"num"},{v:"£9,100",c:"num"},{v:"£0.52",c:"good"},"M. Achebe"]},
+     {d:[{v:"Platform (shared)",c:"key"},{v:"&mdash;",c:"num"},{v:"£44,000",c:"num"},{v:"central",c:"num"},"R. Iyer"]}
+   ]}],
+  signs:["Every line has a person's name against it, not a cost centre code.","The outlier in the fourth row is visible to its owner weekly, not discovered at year end.","Platform spend is shown separately as infrastructure, so it is not argued about per project."]
+}
+
+};
+
 /* =================== helpers =================== */
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -880,7 +1850,8 @@ const TARGET = 4;
 /* =================== rail =================== */
 function buildRail(){
   const rail = $("#rail");
-  let h = '<div class="rail-head"><span class="eyebrow">The twelve stages</span></div>';
+  let h = '<div class="rail-head"><span class="eyebrow">The twelve stages</span>' +
+        '<button class="rail-collapse" id="railCollapse" aria-label="Hide the stage list" title="Hide the stage list">&#10094;</button></div>';
   ARCS.forEach(arc => {
     const items = STAGES.filter(s => s.arc === arc.k);
     h += '<div class="arc"><span class="eyebrow">' + arc.label + '</span></div><ul class="stages">';
@@ -972,6 +1943,178 @@ function wireCards(root){
   $$("main [data-view]", root).forEach(b => { if(!b.dataset.wired){ b.dataset.wired = 1; b.addEventListener("click", () => go(b.dataset.view)); }});
 }
 
+/* =================== figure renderers =================== */
+function figCell(c){
+  if(typeof c === "string") return '<td>' + c + '</td>';
+  return '<td class="' + (c.c || "") + '">' + c.v + '</td>';
+}
+function figTable(t){
+  let h = '<div class="fscroll"><table class="ftab"><thead><tr>' +
+          t.cols.map(c => '<th>' + c + '</th>').join("") + '</tr></thead><tbody>';
+  t.rows.forEach(r => {
+    h += '<tr class="' + (r.cls || "") + '">' + r.d.map(figCell).join("") + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function figBars(bars){
+  return '<div class="fbars">' + bars.map(b =>
+    '<div class="fbar"><div class="fl">' + b.l + '<i>' + b.h + '</i></div>' +
+    '<div class="ft"><div class="ff" style="width:' + (b.v / 5 * 100) + '%;background:var(--s' + b.v + ')"></div></div>' +
+    '<div class="fv">' + b.t + '</div></div>').join("") + '</div>';
+}
+function figPanel(o){
+  let h = "";
+  if(o.meta) h += '<div class="fmeta">' + o.meta + '</div>';
+  if(o.bars) h += figBars(o.bars);
+  if(o.body) h += '<p>' + o.body + '</p>';
+  if(o.spec) h += '<pre class="spec" style="margin-top:14px">' + o.spec + '</pre>';
+  if(o.table) h += '<div style="margin-top:14px">' + figTable(o.table) + '</div>';
+  if(o.note) h += '<div class="fig-note' + (o.note.bad ? " bad" : "") + '">' + o.note.t + '</div>';
+  return h;
+}
+function figGraph(f){
+  const node = id => f.nodes.find(n => n.id === id);
+  let svg = '<svg viewBox="' + f.viewBox + '" role="img" aria-label="' + f.title + '">' +
+    '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">' +
+    '<path d="M0,0 L8,4 L0,8 z" fill="var(--rule-2)"/></marker></defs>';
+  f.edges.forEach(e => {
+    const a = node(e[0]), b = node(e[1]);
+    let x1, y1, x2, y2, d, lx, ly;
+    if(Math.abs(a.x - b.x) < 6){
+      x1 = a.x; y1 = a.y + 17; x2 = b.x; y2 = b.y - 17;
+      d = "M" + x1 + " " + y1 + " L" + x2 + " " + y2;
+      lx = x1 + 4; ly = (y1 + y2) / 2;
+    } else {
+      const fwd = b.x > a.x;
+      x1 = a.x + (fwd ? a.w / 2 : -a.w / 2); y1 = a.y;
+      x2 = b.x + (fwd ? -b.w / 2 : b.w / 2); y2 = b.y;
+      const dx = (x2 - x1) / 2;
+      d = "M" + x1 + " " + y1 + " C" + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2;
+      lx = (x1 + x2) / 2; ly = (y1 + y2) / 2 - 5;
+    }
+    svg += '<path class="gedge" data-a="' + a.id + '" data-b="' + b.id + '" d="' + d + '"/>';
+    if(e[2]) svg += '<text class="gelabel" x="' + lx + '" y="' + ly + '">' + e[2] + '</text>';
+  });
+  f.nodes.forEach(n => {
+    svg += '<g class="gn" data-id="' + n.id + '" data-kind="' + n.kind + '" role="button" tabindex="0" aria-selected="false">' +
+      '<rect x="' + (n.x - n.w / 2) + '" y="' + (n.y - 17) + '" width="' + n.w + '" height="34"/>' +
+      '<text x="' + n.x + '" y="' + (n.y - 5) + '">' + n.t + '</text>' +
+      '<text class="gsub" x="' + n.x + '" y="' + (n.y + 8) + '">' + n.s + '</text></g>';
+  });
+  svg += '</svg>';
+  let h = '<div class="graphwrap"><div class="graphbox">' + svg + '</div><div class="gdetail" id="gDetail"></div></div>';
+  if(f.hint) h += '<div class="ghint">' + f.hint + '</div>';
+  return h;
+}
+function graphDetail(f, id){
+  const d = f.detail[id];
+  return '<span class="gk">' + d.k + '</span><h4>' + d.t + '</h4><dl style="margin-top:13px">' +
+    d.d.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join("") + '</dl>';
+}
+function renderFigure(f){
+  let h = '<div class="fig"><div class="fig-head"><h3>' + f.title + '</h3><p>' + f.lede + '</p></div>';
+  if(f.kind === "switcher"){
+    h += '<div class="fig-tabs" role="tablist">' + f.options.map((o, i) =>
+      '<button class="fig-tab" role="tab" data-i="' + i + '" aria-selected="' + (i === 0) + '">' +
+      '<span class="tk">' + o.k + '</span>' + o.n + '</button>').join("") +
+      '</div><div class="fig-body" id="figBody"></div>';
+  } else if(f.kind === "pipeline"){
+    h += '<div class="psteps" role="tablist">' + f.steps.map((s, i) =>
+      '<button class="pstep" role="tab" data-i="' + i + '" aria-selected="' + (i === 0) + '" style="--bar:' + (s.tone || "var(--struct)") + '">' +
+      '<span class="pn">' + s.k + '</span><span class="pt">' + s.n + '</span><span class="pm">' + s.meta + '</span></button>').join("") +
+      '</div><div class="fig-body" id="figBody"></div>';
+  } else if(f.kind === "graph"){
+    h += figGraph(f);
+  }
+  h += '</div>';
+  if(f.note) h += '<div class="note" style="margin-top:15px"><span class="eyebrow">What to take from this</span><p>' + f.note + '</p></div>';
+  return h;
+}
+function wireFigure(v, f){
+  if(f.kind === "switcher" || f.kind === "pipeline"){
+    const items = f.kind === "switcher" ? f.options : f.steps;
+    const tabs = $$(f.kind === "switcher" ? ".fig-tab" : ".pstep", v);
+    const body = $("#figBody", v);
+    const show = i => {
+      tabs.forEach((t, j) => t.setAttribute("aria-selected", String(i === j)));
+      body.innerHTML = figPanel(items[i]);
+    };
+    tabs.forEach((t, i) => t.addEventListener("click", () => show(i)));
+    show(0);
+  } else if(f.kind === "graph"){
+    const nodes = $$(".gn", v);
+    const det = $("#gDetail", v);
+    const show = id => {
+      nodes.forEach(n => n.setAttribute("aria-selected", String(n.dataset.id === id)));
+      $$(".gedge", v).forEach(e => e.classList.toggle("hot", e.dataset.a === id || e.dataset.b === id));
+      det.innerHTML = graphDetail(f, id);
+    };
+    nodes.forEach(n => {
+      n.addEventListener("click", () => show(n.dataset.id));
+      n.addEventListener("keydown", e => {
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); show(n.dataset.id); }
+      });
+    });
+    show(f.nodes[0].id);
+  }
+}
+
+/* =================== side-by-side tooling =================== */
+function renderTools(s){
+  const T = s.tools;
+  const minW = 112 + T.length * 242;
+  let h = '<div class="toolwrap"><table class="tools" style="min-width:' + minW + 'px">' +
+    '<colgroup><col class="attrcol">' + T.map(() => '<col class="toolcol">').join("") + '</colgroup>' +
+    '<thead><tr><th class="corner"><span class="eyebrow">Option</span></th>' +
+    T.map((t, i) => '<th data-col="' + i + '"><span class="tname">' + t.n + '</span><span class="ttype">' + t.t + '</span></th>').join("") +
+    '</tr></thead><tbody>';
+  h += '<tr><th class="helps">Where it helps</th>' + T.map((t, i) =>
+    '<td data-col="' + i + '"><ul>' + t.pros.map(x => '<li>' + x + '</li>').join("") + '</ul></td>').join("") + '</tr>';
+  h += '<tr><th class="hurts">Where it hurts</th>' + T.map((t, i) =>
+    '<td data-col="' + i + '"><ul>' + t.cons.map(x => '<li>' + x + '</li>').join("") + '</ul></td>').join("") + '</tr>';
+  h += '<tr><th class="read">Our read</th>' + T.map((t, i) =>
+    '<td class="readcell" data-col="' + i + '">' + t.fit + '</td>').join("") + '</tr>';
+  return h + '</tbody></table></div>';
+}
+function wireTools(v){
+  const cells = $$("table.tools [data-col]", v);
+  cells.forEach(c => {
+    c.addEventListener("mouseenter", () => {
+      const k = c.dataset.col;
+      cells.forEach(x => x.classList.toggle("hi", x.dataset.col === k));
+    });
+  });
+  const wrap = $(".toolwrap", v);
+  if(wrap) wrap.addEventListener("mouseleave", () => cells.forEach(x => x.classList.remove("hi")));
+}
+
+/* =================== what great looks like =================== */
+function renderGreat(g){
+  let h = '<details class="great"><summary><span class="plus">+</span>' +
+    'What great actually looks like &mdash; a worked example' +
+    '<span class="hint">Meridian Retail</span></summary><div class="great-body">' +
+    '<span class="co">Worked example</span><p class="scene">' + g.scene + '</p>';
+  g.artefacts.forEach(a => {
+    h += '<div class="artefact"><span class="alab">' + a.lab + '</span>' +
+      (a.kind === "spec" ? '<pre class="spec">' + a.body + '</pre>' : figTable(a)) + '</div>';
+  });
+  h += '<div class="signs"><span class="alab">How you would know it is working</span>' +
+    '<ul class="ticks good">' + g.signs.map(x => '<li>' + x + '</li>').join("") + '</ul></div>';
+  return h + '</div></details>';
+}
+
+/* =================== rail collapse =================== */
+function setRailCollapsed(collapsed){
+  if(collapsed) document.body.setAttribute("data-rail-collapsed", "true");
+  else document.body.removeAttribute("data-rail-collapsed");
+  try { localStorage.setItem("atlas-rail", collapsed ? "closed" : "open"); } catch(e){}
+  const btn = $("#railToggle");
+  if(btn){
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? "Show the stage list" : "Hide the stage list";
+  }
+}
+
 /* =================== stage =================== */
 function renderStage(id){
   const s = stageById(id) || STAGES[0];
@@ -990,6 +2133,13 @@ function renderStage(id){
        '<div class="analogy"><span class="eyebrow">Put another way</span><p>' + s.analogy + '</p></div>' +
        '</div></div>';
 
+  const fig = FIGURES[s.id];
+  if(fig){
+    h += '<div class="section"><span class="eyebrow">See it in practice</span>' +
+         '<h2>' + fig.title + '</h2>' +
+         '<div style="margin-top:14px">' + renderFigure(fig) + '</div></div>';
+  }
+
   h += '<div class="section"><span class="eyebrow">What good looks like</span>' +
        '<h2>The maturity ladder</h2>' +
        '<p class="prose" style="margin-bottom:18px">Five levels, from the state most organisations start in to the state very few reach. Select a level to see what it means in practice.</p>' +
@@ -999,6 +2149,14 @@ function renderStage(id){
          '<span class="lv">L' + (i+1) + '</span><span class="lb">' + m.l + '</span></button>';
   });
   h += '</div><div class="rung-body" id="rungBody"></div></div>';
+
+  const great = GREAT[s.id];
+  if(great){
+    h += '<div class="section"><span class="eyebrow">Level 5, made concrete</span>' +
+         '<h2>What great actually looks like</h2>' +
+         '<p class="prose" style="margin-bottom:16px">Maturity ladders describe. This shows. One fictional company &mdash; Meridian Retail, 420 stores and an e-commerce arm &mdash; running this stage properly, with the artefacts they would actually have.</p>' +
+         renderGreat(great) + '</div>';
+  }
 
   h += '<div class="section"><span class="eyebrow">Diagnostic</span>' +
        '<h2>You are behind here if&hellip;</h2>' +
@@ -1013,18 +2171,10 @@ function renderStage(id){
        '<span class="hint">for practitioners</span></summary><div class="deep-body">' + s.deep + '</div></details></div>';
 
   h += '<div class="section"><span class="eyebrow">Tooling</span>' +
-       '<h2>What is available, and the trade-offs</h2>' +
-       '<p class="prose" style="margin-bottom:16px">Categories rather than league tables &mdash; the shape of each trade-off outlasts any particular release. Open one to see where it helps and where it hurts.</p>' +
-       '<div class="stack">';
-  s.tools.forEach((t,i) => {
-    h += '<div class="tool" data-open="false"><button class="tool-head" data-tool="' + i + '">' +
-         '<span class="tn">' + t.n + '</span><span class="tt">' + t.t + '</span><span class="chev">&#9654;</span></button>' +
-         '<div class="tool-body"><div class="pc">' +
-         '<div class="p"><h4>Where it helps</h4><ul>' + t.pros.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' +
-         '<div class="c"><h4>Where it hurts</h4><ul>' + t.cons.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' +
-         '</div><div class="fit"><b>Our read</b>' + t.fit + '</div></div></div>';
-  });
-  h += '</div></div>';
+       '<h2>The options, side by side</h2>' +
+       '<p class="prose" style="margin-bottom:16px">Categories rather than league tables &mdash; the shape of each trade-off outlasts any particular release. Read across a row to compare; hover a column to focus it.</p>' +
+       renderTools(s) +
+       '<div class="scrollhint"><span>&#8596;</span>scroll sideways to compare all ' + s.tools.length + ' options</div></div>';
 
   const terms = GLOSSARY.filter(g => {
     const hay = (s.plain + s.why + s.ai + s.deep + s.one).toLowerCase();
@@ -1052,10 +2202,8 @@ function renderStage(id){
   rungs.forEach((r,i) => r.addEventListener("click", () => showRung(i)));
   showRung(2);
 
-  $$(".tool-head", v).forEach(b => b.addEventListener("click", () => {
-    const t = b.parentElement;
-    t.dataset.open = t.dataset.open === "true" ? "false" : "true";
-  }));
+  if(fig) wireFigure(v, fig);
+  wireTools(v);
   $$("[data-term]", v).forEach(b => b.addEventListener("click", () => { go("glossary"); flashTerm(b.dataset.term); }));
   wireCards(v);
   window.scrollTo({top:0, behavior:"instant"});
@@ -1293,11 +2441,18 @@ renderMaturity();
 renderGlossary();
 initTheme();
 
+const railIsDrawer = () => window.matchMedia("(max-width:1000px)").matches;
 $("#railToggle").addEventListener("click", () => {
-  const open = document.body.getAttribute("data-rail") === "open";
-  if(open) document.body.removeAttribute("data-rail"); else document.body.setAttribute("data-rail","open");
-  $("#railToggle").setAttribute("aria-expanded", String(!open));
+  if(railIsDrawer()){
+    const open = document.body.getAttribute("data-rail") === "open";
+    if(open) document.body.removeAttribute("data-rail"); else document.body.setAttribute("data-rail","open");
+    $("#railToggle").setAttribute("aria-expanded", String(!open));
+  } else {
+    setRailCollapsed(document.body.getAttribute("data-rail-collapsed") !== "true");
+  }
 });
+$("#railCollapse").addEventListener("click", () => setRailCollapsed(true));
+try { if(localStorage.getItem("atlas-rail") === "closed" && !railIsDrawer()) setRailCollapsed(true); } catch(e){}
 $("#scrim").addEventListener("click", () => {
   document.body.removeAttribute("data-rail");
   $("#railToggle").setAttribute("aria-expanded","false");

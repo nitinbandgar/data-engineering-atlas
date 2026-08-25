@@ -68,11 +68,25 @@ navigation encodes the process rather than decorating it.
 
 ## Status
 
-v1 — full skeleton across all twelve stages with real content throughout.
+v2 — twelve stages, each with an interactive figure and a worked example.
+
+**v2 added:**
+
+- **Collapsible stage rail.** Hide the left navigation for a full-width read; the choice
+  persists across visits. On mobile it stays a drawer.
+- **An interactive figure per stage.** Three reusable renderers drive all twelve:
+  a *switcher* (tabbed panels with comparison bars, data tables or specs), a *pipeline*
+  (the same rows of data transforming layer by layer) and a *graph* (clickable node-link
+  diagrams for lineage and the ontology).
+- **Side-by-side tooling.** Options are compared as aligned columns rather than stacked
+  accordions, so "where it helps / where it hurts / our read" reads across in one glance.
+- **"What great actually looks like"** — a foldable worked example on every stage, all
+  following one fictional company (Meridian Retail), with the artefacts they would really
+  have: data contracts, policy-as-code, metric definitions, agent manifests, scorecards.
 
 Possible next steps: deep-dive sub-pages behind the technical layers, a printable or
-exportable maturity result for workshops, and a worked end-to-end example tracing one
-company decision through all twelve stages.
+exportable maturity result for workshops, and an end-to-end narrative tracing one
+Meridian decision through all twelve stages in sequence.
 
 ## GitHub Pages
 
