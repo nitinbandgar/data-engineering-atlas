@@ -68,7 +68,7 @@ navigation encodes the process rather than decorating it.
 
 ## Status
 
-v2 — twelve stages, each with an interactive figure and a worked example.
+v3 — twelve stages, an end-to-end narrative, guided entry paths and cost bands.
 
 **v2 added:**
 
@@ -84,9 +84,22 @@ v2 — twelve stages, each with an interactive figure and a worked example.
   following one fictional company (Meridian Retail), with the artefacts they would really
   have: data contracts, policy-as-code, metric definitions, agent manifests, scorecards.
 
-Possible next steps: deep-dive sub-pages behind the technical layers, a printable or
-exportable maturity result for workshops, and an end-to-end narrative tracing one
-Meridian decision through all twelve stages in sequence.
+**v3 added:**
+
+- **The Meridian story** — one storm, one morning, traced through all twelve stages in
+  sequence. A single toggle replays the same twelve moments as they happen *with* the
+  foundations in place and *without* them, ending in the same decision made at 08:58
+  versus 14:20 on the wrong data.
+- **Guided entry paths.** Four situations ("starting from scratch", "our AI pilot is not
+  trustworthy", "choosing a platform", "nobody trusts our data") each suggest an order
+  through five stages, plus what to deliberately leave alone for now.
+- **Shareable maturity profiles.** Scores encode into the URL fragment, so a profile can
+  be sent to a colleague. Nothing is stored on a server and nothing is transmitted.
+- **Indicative cost bands** per stage — technology run-rate, team commitment, what drives
+  the cost, and the cost nobody budgets for, against one stated reference company.
+
+Possible next steps: deep-dive sub-pages behind the technical layers, and a printable or
+exportable maturity result for workshop use.
 
 ## GitHub Pages
 
